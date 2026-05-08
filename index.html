@@ -1,0 +1,2514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fotona® Competitive Benchmark Tool</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+ background: #111;
+ color: #fff;
+ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+ line-height: 1.45;
+ min-height: 100vh;
+ position: relative;
+}
+
+body::before {
+ content: '';
+ position: fixed;
+ top: 0; right: 0;
+ width: 500px; height: 350px;
+ background: radial-gradient(ellipse at top right, rgba(180,0,0,0.3) 0%, transparent 70%);
+ pointer-events: none;
+ z-index: 0;
+}
+
+.app {
+ position: relative;
+ z-index: 1;
+ max-width: 1200px;
+ margin: 0 auto;
+ padding: 24px 20px 40px;
+ display: grid;
+ grid-template-columns: 1fr 300px;
+ gap: 16px;
+ align-items: start;
+}
+
+.main-col { display: flex; flex-direction: column; gap: 16px; }
+
+/* INTRO SCREEN */
+.intro-screen {
+ grid-column: 1 / -1;
+ min-height: 80vh;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+}
+.intro-card {
+ background: #1e1e1e;
+ border-radius: 20px;
+ padding: 56px 60px;
+ max-width: 680px;
+ width: 100%;
+ border: 1px solid #2a2a2a;
+}
+.intro-eyebrow {
+ font-size: 11px;
+ font-weight: 700;
+ letter-spacing: 0.12em;
+ color: #CC0000;
+ text-transform: uppercase;
+ margin-bottom: 18px;
+}
+.intro-headline {
+ font-size: clamp(28px, 4vw, 42px);
+ font-weight: 700;
+ line-height: 1.1;
+ letter-spacing: -0.02em;
+ margin-bottom: 16px;
+ color: #fff;
+}
+.intro-subtext {
+ font-size: 16px;
+ color: #d6d6d6;
+ line-height: 1.6;
+ margin-bottom: 10px;
+}
+.intro-support {
+ font-size: 13px;
+ color: #b8b8b8;
+ line-height: 1.5;
+ margin-bottom: 36px;
+ padding-left: 12px;
+ border-left: 2px solid #333;
+}
+.intro-cta {
+ display: inline-flex;
+ align-items: center;
+ gap: 10px;
+ background: #CC0000;
+ color: #fff;
+ border: none;
+ border-radius: 999px;
+ padding: 15px 32px;
+ font-size: 15px;
+ font-weight: 600;
+ cursor: pointer;
+ font-family: inherit;
+ transition: background 0.15s, transform 0.1s;
+}
+.intro-cta:hover { background: #aa0000; transform: translateY(-1px); }
+
+/* HEADER CARD */
+.header-card {
+ background: linear-gradient(180deg, #202020 0%, #181818 100%);
+ border-radius: 18px;
+ padding: 26px 30px 22px;
+ border: 1px solid rgba(255,255,255,0.08);
+ box-shadow: 0 8px 24px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.badge-row {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ margin-bottom: 16px;
+ flex-wrap: wrap;
+}
+.tool-badge {
+ background: #fff;
+ color: #111;
+ font-size: 11px;
+ font-weight: 700;
+ letter-spacing: 0.08em;
+ padding: 5px 12px;
+ border-radius: 999px;
+ white-space: nowrap;
+}
+.step-label {
+ color: #b8b8b8;
+ font-size: 14px;
+}
+.path-badge {
+ font-size: 10px;
+ font-weight: 700;
+ letter-spacing: 0.08em;
+ padding: 4px 10px;
+ border-radius: 999px;
+ text-transform: uppercase;
+ white-space: nowrap;
+}
+.path-badge.fotona { background: rgba(204,0,0,0.15); color: #ff6666; border: 1px solid rgba(204,0,0,0.3); }
+.path-badge.competition { background: rgba(100,140,200,0.15); color: #7aabdf; border: 1px solid rgba(100,140,200,0.3); }
+
+.header-title {
+ font-size: clamp(22px, 3.5vw, 34px);
+ font-weight: 700;
+ line-height: 1.15;
+ margin-bottom: 8px;
+ letter-spacing: -0.02em;
+}
+.header-subtitle {
+ color: #d0d0d0;
+ font-size: 14px;
+ line-height: 1.5;
+ margin-bottom: 4px;
+}
+.header-tip {
+ color: #aaa;
+ font-size: 12px;
+ font-style: italic;
+ display: flex;
+ align-items: flex-start;
+ gap: 5px;
+ margin-top: 4px;
+}
+.header-tip::before { content: '💡'; font-style: normal; font-size: 11px; }
+
+/* PROGRESS BAR */
+.progress-bar {
+ display: flex;
+ align-items: center;
+ margin-top: 20px;
+}
+.progress-step {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ position: relative;
+ flex: 1;
+}
+.progress-step:first-child { flex: 0 0 auto; align-items: flex-start; }
+.progress-step:last-child { flex: 0 0 auto; align-items: flex-end; }
+.progress-connector {
+ flex: 1;
+ height: 1px;
+ background: #333;
+ margin-top: -15px;
+ z-index: 0;
+ transition: background 0.3s;
+}
+.progress-connector.active { background: #CC0000; }
+.step-circle {
+ width: 30px; height: 30px;
+ border-radius: 50%;
+ background: #252525;
+ border: 1px solid #444;
+ display: flex; align-items: center; justify-content: center;
+ font-size: 12px;
+ font-weight: 600;
+ color: #aaa;
+ position: relative;
+ z-index: 1;
+ flex-shrink: 0;
+ transition: all 0.2s;
+}
+.step-circle.active {
+ width: 34px; height: 34px;
+ background: #fff;
+ color: #111;
+ border-color: #fff;
+ font-size: 13px;
+ font-weight: 700;
+ box-shadow: 0 0 0 3px rgba(255,255,255,0.15);
+}
+.step-circle.done {
+ background: #CC0000;
+ color: #fff;
+ border-color: #CC0000;
+}
+.step-name {
+ font-size: 10px;
+ color: #aaa;
+ margin-top: 6px;
+ white-space: nowrap;
+ font-weight: 500;
+ letter-spacing: 0.02em;
+}
+.step-name.active { color: #fff; font-weight: 700; font-size: 11px; }
+.step-name.done { color: #888; }
+
+/* CONTENT CARD */
+.content-card {
+ background: linear-gradient(180deg, #202020 0%, #181818 100%);
+ border-radius: 18px;
+ padding: 28px 30px;
+ border: 1px solid rgba(255,255,255,0.08);
+ box-shadow: 0 8px 24px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.content-card h2 {
+ font-size: clamp(18px, 2.5vw, 24px);
+ font-weight: 700;
+ margin-bottom: 6px;
+ letter-spacing: -0.01em;
+}
+.card-sub { color: #e8e8e8; font-size: 20px; margin-bottom: 4px; font-weight: 500; }
+.card-tip {
+ color: #aaa;
+ font-size: 12px;
+ font-style: italic;
+ margin-bottom: 20px;
+ display: flex;
+ gap: 5px;
+ align-items: flex-start;
+}
+.card-tip::before { content: '💡'; font-style: normal; font-size: 11px; margin-top: 1px; }
+
+/* SELECTION GRID */
+.selection-grid { display: grid; gap: 12px; }
+.selection-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+.selection-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.selection-grid.cols-auto { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+
+.sel-card {
+ background: #222;
+ border: 1.5px solid #333;
+ border-radius: 14px;
+ padding: 18px 20px;
+ cursor: pointer;
+ transition: border-color 0.15s, background 0.15s, transform 0.1s;
+ text-align: left;
+ position: relative;
+}
+.sel-card:hover { border-color: #555; background: #272727; transform: translateY(-1px); }
+.sel-card.selected {
+ border-color: #CC0000;
+ background: rgba(204,0,0,0.1);
+}
+.sel-card.selected::after {
+ content: '✓';
+ position: absolute;
+ top: 10px; right: 12px;
+ width: 20px; height: 20px;
+ background: #CC0000;
+ color: #fff;
+ border-radius: 50%;
+ font-size: 11px;
+ font-weight: 700;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ line-height: 20px;
+ text-align: center;
+}
+.sel-card .card-badge {
+ display: inline-block;
+ font-size: 10px;
+ font-weight: 700;
+ letter-spacing: 0.06em;
+ padding: 3px 8px;
+ border-radius: 4px;
+ margin-bottom: 8px;
+ text-transform: uppercase;
+}
+.badge-foundation { background: rgba(100,160,100,0.2); color: #7dba7d; border: 1px solid rgba(100,160,100,0.3); }
+.badge-advanced { background: rgba(100,140,200,0.2); color: #7aabdf; border: 1px solid rgba(100,140,200,0.3); }
+.badge-elite { background: rgba(200,169,110,0.2); color: #c8a96e; border: 1px solid rgba(200,169,110,0.3); }
+.badge-entry-mid { background: rgba(150,120,180,0.2); color: #b89fd4; border: 1px solid rgba(150,120,180,0.3); }
+
+.sel-card .card-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; color: #fff; }
+.sel-card .card-desc { font-size: 14px; color: #d0d0d0; line-height: 1.45; }
+.sel-card .card-meta { font-size: 12px; color: #b8b8b8; margin-top: 5px; font-style: italic; }
+.sel-card .card-use { font-size: 13px; color: #c6c6c6; margin-top: 6px; line-height: 1.4; border-top: 1px solid #2e2e2e; padding-top: 8px; }
+
+.section-label {
+ font-size: 11px; font-weight: 800; letter-spacing: 0.12em;
+ color: #f0f0f0; text-transform: uppercase; margin-bottom: 10px;
+}
+
+/* RESULT FRAMING HEADER */
+.result-header {
+ background: linear-gradient(135deg, rgba(204,0,0,0.12) 0%, rgba(204,0,0,0.04) 100%);
+ border: 1px solid rgba(204,0,0,0.25);
+ border-radius: 12px;
+ padding: 18px 22px;
+ margin-bottom: 20px;
+ display: flex;
+ align-items: flex-start;
+ gap: 14px;
+}
+.result-header-icon {
+ font-size: 24px;
+ flex-shrink: 0;
+ margin-top: 2px;
+}
+.result-header-text h3 {
+ font-size: 17px;
+ font-weight: 700;
+ color: #fff;
+ margin-bottom: 4px;
+}
+.result-header-text p {
+ font-size: 13px;
+ color: #d0d0d0;
+ line-height: 1.5;
+}
+.result-header-text .result-meta {
+ font-size: 12px;
+ color: #aaa;
+ margin-top: 6px;
+ display: flex;
+ gap: 16px;
+ flex-wrap: wrap;
+}
+.result-meta span { display: flex; align-items: center; gap: 4px; }
+.result-meta span::before { content: '·'; color: #444; }
+.result-meta span:first-child::before { display: none; }
+
+/* TABLE */
+.table-wrap {
+ overflow-x: auto;
+ -webkit-overflow-scrolling: touch;
+ border-radius: 10px;
+}
+table {
+ width: 100%;
+ border-collapse: collapse;
+ font-size: 13px;
+ min-width: 500px;
+}
+thead tr { border-bottom: 1px solid #333; }
+th {
+ padding: 11px 14px;
+ text-align: left;
+ font-weight: 600;
+ font-size: 11px;
+ letter-spacing: 0.05em;
+ color: #d0d0d0;
+ white-space: nowrap;
+ background: #1e1e1e;
+ text-transform: uppercase;
+}
+th.fotona-th {
+ color: #fff;
+ background: rgba(204,0,0,0.12);
+ border-bottom: 2px solid #CC0000;
+}
+td {
+ padding: 12px 14px;
+ vertical-align: top;
+ color: #e0e0e0;
+ border-bottom: 1px solid #303030;
+ line-height: 1.5;
+}
+tr:last-child td { border-bottom: none; }
+td.attr-label {
+ font-weight: 700;
+ color: #ffffff;
+ font-size: 11px;
+ letter-spacing: 0.07em;
+ text-transform: uppercase;
+ white-space: nowrap;
+ min-width: 130px;
+}
+td.fotona-td {
+ color: #fff;
+ font-weight: 500;
+ background: rgba(204,0,0,0.06);
+ border-left: 2px solid rgba(204,0,0,0.4);
+}
+tr:hover td { background: rgba(255,255,255,0.02); }
+tr:hover td.fotona-td { background: rgba(204,0,0,0.1); }
+
+/* BATTLECARD */
+.battlecard {
+ display: flex;
+ flex-direction: column;
+ gap: 1px;
+ background: #2a2a2a;
+ border-radius: 12px;
+ overflow: hidden;
+ border: 1px solid #333;
+}
+.battlecard-row {
+ display: grid;
+ grid-template-columns: 200px 1fr;
+ background: #1e1e1e;
+ transition: background 0.1s;
+}
+.battlecard-row:hover { background: #222; }
+.battlecard-label {
+ padding: 14px 18px;
+ font-size: 10px;
+ font-weight: 700;
+ letter-spacing: 0.08em;
+ text-transform: uppercase;
+ color: #d8d8d8;
+ border-right: 1px solid #2a2a2a;
+ display: flex;
+ align-items: flex-start;
+ padding-top: 16px;
+}
+.battlecard-value {
+ padding: 14px 18px;
+ font-size: 13px;
+ color: #eeeeee;
+ line-height: 1.6;
+}
+.battlecard-row.highlight .battlecard-label { color: #CC0000; }
+.battlecard-row.highlight .battlecard-value { color: #fff; font-weight: 500; font-size: 13px; }
+.battlecard-row.strengths .battlecard-label { color: #7dba7d; }
+.battlecard-row.strengths .battlecard-value { color: #fff; font-weight: 500; font-size: 13px; }
+.battlecard-row.fotona-rec .battlecard-label { color: #7aabdf; }
+.battlecard-row.fotona-rec .battlecard-value { color: #fff; font-weight: 600; font-size: 14px; }
+
+/* SPEC CARD */
+.spec-grid {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 12px;
+}
+.spec-item {
+ background: #222;
+ border-radius: 10px;
+ padding: 14px 16px;
+ border: 1px solid #2e2e2e;
+}
+.spec-item.full-width { grid-column: 1 / -1; }
+.spec-label {
+ font-size: 10px;
+ font-weight: 700;
+ letter-spacing: 0.08em;
+ color: #cfcfcf;
+ text-transform: uppercase;
+ margin-bottom: 6px;
+}
+.spec-value { font-size: 14px; color: #f0f0f0; line-height: 1.5; }
+.best-fit-box {
+ background: rgba(204,0,0,0.07);
+ border: 1px solid rgba(204,0,0,0.25);
+ border-radius: 10px;
+ padding: 14px 16px;
+ grid-column: 1 / -1;
+}
+.best-fit-box .spec-label { color: #CC0000; }
+.best-fit-box .spec-value { color: #fff; font-size: 14px; font-weight: 500; }
+
+/* BULLETS */
+.cell-bullets { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.cell-bullets li { display: flex; align-items: flex-start; gap: 6px; line-height: 1.4; }
+.cell-bullets li::before { content: '•'; color: #CC0000; font-size: 14px; line-height: 1.35; flex-shrink: 0; }
+
+/* VIEW ICON */
+.view-icon { font-size: 22px; margin-bottom: 8px; }
+
+/* SIDEBAR */
+.sidebar-col { position: sticky; top: 24px; }
+.summary-card {
+ background:
+   linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(245,245,245,0.96) 54%, rgba(232,232,232,0.94) 100%);
+ border-radius: 18px;
+ padding: 24px;
+ border: 1px solid rgba(204,0,0,0.38);
+ box-shadow:
+   0 18px 42px rgba(0,0,0,0.52),
+   0 0 18px rgba(204,0,0,0.10),
+   inset 0 1px 0 rgba(255,255,255,0.95);
+ position: relative;
+ overflow: hidden;
+ transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+ color: #111;
+}
+.summary-card::before {
+ content: 'ACTIVE BENCHMARK';
+ display: inline-flex;
+ align-items: center;
+ color: #CC0000;
+ background: rgba(204,0,0,0.06);
+ border: 1px solid rgba(204,0,0,0.22);
+ border-radius: 999px;
+ padding: 4px 9px;
+ font-size: 9px;
+ font-weight: 800;
+ letter-spacing: 0.12em;
+ text-transform: uppercase;
+ margin-bottom: 12px;
+}
+.summary-card::after {
+ content: '';
+ position: absolute;
+ inset: 0;
+ border-radius: 16px;
+ pointer-events: none;
+ box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.04);
+}
+.summary-card.summary-updated {
+ border-color: rgba(204,0,0,0.52);
+ box-shadow:
+   0 20px 46px rgba(0,0,0,0.56),
+   0 0 22px rgba(204,0,0,0.14),
+   inset 0 1px 0 rgba(255,255,255,0.95);
+}
+.summary-card h3 {
+ font-size: 19px;
+ font-weight: 800;
+ margin-bottom: 7px;
+ color: #111;
+ letter-spacing: -0.015em;
+ line-height: 1.15;
+}
+.summary-card h3::after {
+ content: '';
+ display: block;
+ width: 34px;
+ height: 3px;
+ background: #CC0000;
+ margin-top: 8px;
+ border-radius: 999px;
+}
+.summary-hint { color: #333; font-size: 13px; margin-bottom: 18px; line-height: 1.45; }
+.summary-empty {
+ color: #333;
+ font-size: 14px;
+ text-align: left;
+ line-height: 1.55;
+ padding: 14px 0 4px;
+}
+.summary-item {
+ margin-bottom: 10px;
+ padding: 12px 13px;
+ background: linear-gradient(180deg, rgba(255,255,255,0.74) 0%, rgba(245,245,245,0.58) 100%);
+ border: 1px solid rgba(255,255,255,0.86);
+ border-radius: 10px;
+ box-shadow: 0 8px 18px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.9);
+ animation: summaryItemIn 0.22s ease both;
+}
+.summary-item .s-label {
+ font-size: 10px;
+ font-weight: 850;
+ letter-spacing: 0.12em;
+ color: #5c5c5c;
+ text-transform: uppercase;
+ margin-bottom: 5px;
+}
+.summary-item .s-value {
+ font-size: 15px;
+ color: #111;
+ font-weight: 800;
+ line-height: 1.32;
+}
+.summary-divider {
+ height: 1px;
+ background: linear-gradient(to right, rgba(204,0,0,0.35), rgba(0,0,0,0.08), transparent);
+ margin: 13px 0;
+}
+.summary-highlight {
+ background:
+   linear-gradient(180deg, rgba(255,255,255,0.78) 0%, rgba(246,246,246,0.64) 100%);
+ border: 1px solid rgba(204,0,0,0.25);
+ border-left: 3px solid #CC0000;
+ border-radius: 12px;
+ padding: 15px 16px;
+ margin-top: 15px;
+ box-shadow: 0 8px 18px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.95);
+ animation: summaryHighlightIn 0.28s ease both;
+}
+.summary-highlight .s-label {
+ color: #ff3333;
+ font-size: 11px;
+ font-weight: 900;
+ letter-spacing: 0.08em;
+ line-height: 1.35;
+}
+.summary-highlight .s-value { color: #111; font-size: 14px; line-height: 1.55; font-weight: 750; margin-top: 6px; }
+@keyframes summaryItemIn {
+ from { opacity: 0; transform: translateY(4px); }
+ to { opacity: 1; transform: translateY(0); }
+}
+@keyframes summaryHighlightIn {
+ from { opacity: 0; transform: translateY(6px) scale(0.99); }
+ to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+
+
+/* BENCHMARK TABLE POLISH */
+.table-wrap {
+ border: 1px solid rgba(255,255,255,0.08);
+ box-shadow: 0 8px 24px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.04);
+ background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.01));
+}
+
+thead th {
+ border-bottom: 1px solid rgba(255,255,255,0.10);
+}
+
+td, th {
+ border-color: rgba(255,255,255,0.075);
+}
+
+/* Unify selected Fotona/device column into one continuous benchmark column */
+th.fotona-th,
+td.fotona-td {
+ background: linear-gradient(180deg, rgba(204,0,0,0.16), rgba(204,0,0,0.10));
+ border-left: 2px solid #CC0000;
+ border-right: 1px solid rgba(204,0,0,0.55);
+}
+
+th.fotona-th {
+ border-top: 1px solid rgba(204,0,0,0.75);
+ box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+tr:last-child td.fotona-td {
+ border-bottom: 1px solid rgba(204,0,0,0.55);
+}
+
+tr:hover td.fotona-td {
+ background: linear-gradient(180deg, rgba(204,0,0,0.19), rgba(204,0,0,0.12));
+}
+
+/* Standardize all fotona column bullets — no first-child bolding */
+td.fotona-td .cell-bullets li {
+ color: #fff;
+ font-weight: 500;
+}
+
+/* BOTTOM NAV */
+.bottom-nav {
+ position: fixed;
+ bottom: 0; left: 0; right: 0;
+ padding: 14px 24px;
+ display: flex;
+ justify-content: space-between;
+ z-index: 50;
+ pointer-events: none;
+ background: linear-gradient(to top, rgba(17,17,17,0.95) 60%, transparent);
+}
+.bottom-nav button {
+ pointer-events: all;
+ padding: 13px 24px;
+ border-radius: 999px;
+ border: 1.5px solid #333;
+ background: #1e1e1e;
+ color: #888;
+ font-size: 14px;
+ font-weight: 500;
+ cursor: pointer;
+ font-family: inherit;
+ transition: all 0.15s;
+}
+.bottom-nav button:hover { border-color: #666; color: #fff; }
+.bottom-nav button.disabled { opacity: 0.25; pointer-events: none; }
+.bottom-nav .btn-next.ready { background: #1e1e1e; color: #fff; border-color: #555; }
+
+/* FADE */
+.fade-in { animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+.hidden { display: none !important; }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+ .app { grid-template-columns: 1fr; padding: 16px 16px 40px; }
+ .sidebar-col { position: static; width: 100%; margin-top: 8px; }
+ .summary-card { width: 100%; }
+ .intro-screen { min-height: 60vh; }
+ .intro-card { padding: 28px 20px; }
+ .selection-grid.cols-3 { grid-template-columns: 1fr 1fr; }
+ .spec-grid { grid-template-columns: 1fr; }
+ .spec-item.full-width, .best-fit-box { grid-column: auto; }
+ .battlecard-row { grid-template-columns: 140px 1fr; }
+ .wins-grid { grid-template-columns: 1fr; }
+ .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+@media (max-width: 560px) {
+ .app { padding: 12px 12px 32px; }
+ .header-card, .content-card { padding: 14px; }
+ .selection-grid.cols-2, .selection-grid.cols-3 { grid-template-columns: 1fr; }
+ .step-name { display: none; }
+ table { font-size: 11px; }
+ th, td { padding: 8px 8px; }
+ .battlecard-row { grid-template-columns: 1fr; }
+ .battlecard-label { border-right: none; border-bottom: 1px solid #2a2a2a; padding-bottom: 4px; }
+ .wins-grid { grid-template-columns: 1fr; }
+ .cap-legend { gap: 10px; }
+}
+
+
+/* =========================
+   TEXT LEGIBILITY FIX ONLY
+   Added after visual styling so it overrides low-contrast greys.
+   No layout, spacing, card, border, shadow, or interaction changes.
+   ========================= */
+
+/* Primary populated content: make actual readable values near-white */
+td,
+.cell-bullets li,
+.battlecard-value,
+.spec-value,
+.sel-card .card-desc,
+.sel-card .card-use,
+.result-header-text .result-meta,
+.result-meta span {
+  color: #F2F2F2;
+  font-weight: 500;
+}
+
+/* Keep selected/highlighted values strong */
+td.fotona-td,
+.battlecard-row.highlight .battlecard-value,
+.battlecard-row.strengths .battlecard-value,
+.battlecard-row.fotona-rec .battlecard-value,
+.best-fit-box .spec-value {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* Supporting copy: readable but still secondary */
+.header-subtitle,
+.card-sub,
+.card-tip,
+.header-tip,
+.result-header-text p,
+.intro-subtext,
+.intro-support,
+.sel-card .card-meta,
+.step-label {
+  color: #E0E0E0;
+}
+
+/* Labels: muted, but no longer too faint */
+th,
+td.attr-label,
+.battlecard-label,
+.spec-label,
+.section-label {
+  color: #B8B8B8;
+}
+
+/* Titles and primary card headings stay pure white */
+.header-title,
+.content-card h2,
+.sel-card .card-title,
+.result-header-text h3,
+.intro-headline {
+  color: #FFFFFF;
+}
+
+/* Stepper text: improve legibility while preserving hierarchy */
+.step-name {
+  color: #C8C8C8;
+}
+.step-name.active {
+  color: #FFFFFF;
+}
+.step-name.done {
+  color: #D0D0D0;
+}
+.step-circle {
+  color: #D0D0D0;
+}
+.step-circle.active {
+  color: #111111;
+}
+.step-circle.done {
+  color: #FFFFFF;
+}
+
+/* Button text and navigation states */
+.bottom-nav button {
+  color: #D8D8D8;
+}
+.bottom-nav button:hover,
+.bottom-nav .btn-next.ready {
+  color: #FFFFFF;
+}
+
+/* Table readability: stronger scan quality without changing structure */
+table {
+  color: #F2F2F2;
+}
+td {
+  font-weight: 500;
+}
+.cell-bullets li:first-child {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* Do not let legacy dim greys control readable content */
+.summary-card,
+.content-card,
+.header-card,
+.intro-card,
+.sel-card,
+.battlecard,
+.spec-item,
+.best-fit-box,
+.result-header {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+
+/* SUMMARY CARD LOCK: preserve prior light summary styling and keep the recommendation label readable */
+.summary-card,
+.summary-card * {
+  color: inherit;
+}
+.summary-card h3 { color: #111111; }
+.summary-hint,
+.summary-empty { color: #333333; }
+.summary-item .s-label { color: #5c5c5c; }
+.summary-item .s-value { color: #111111; }
+.summary-highlight .s-label {
+  color: #CC0000 !important;
+  opacity: 1;
+}
+.summary-highlight .s-value {
+  color: #111111 !important;
+}
+
+</style>
+</head>
+<body>
+<div class="app" id="app">
+ <!-- Filled dynamically -->
+</div>
+<div class="bottom-nav" id="bottomNav" style="display:none">
+ <button class="btn-back disabled" id="btnBack" onclick="goBack()">← Back</button>
+ <button class="btn-next disabled" id="btnNext" onclick="goNext()">Next →</button>
+</div>
+<script>
+// ─── ATTRS ───────────────────────────────────
+const DENTAL_ATTRS = ['Modality / Wavelength','Key Indications','Proprietary Protocols','Hard Tissue Capability','Anesthesia Requirement','Clinical Versatility','Consumable Cost','Pricing Tier'];
+const AESTH_ATTRS = ['Modality / Wavelength','Key Indications','Proprietary Protocols','Treatment Categories Covered','Downtime / Patient Comfort','Skin Type Safety','Consumable Cost','Pricing Tier','Target Buyer / Practice Type'];
+
+// ─── DEVICES ─────────────────────────────────
+const DENTAL_DEVICES = [
+ { id:'lw-ste', name:'LightWalker® STE Pro Plus II', tier:'Foundation', desc:'Er:YAG hard and soft tissue, perio, hygiene, endo', modality:'Er:YAG 2940nm' },
+ { id:'skypulse', name:'SkyPulse®', tier:'Foundation', desc:'Endo-focused: irrigation, debridement, canal cleaning', modality:'Er:YAG + SWEEPS®' },
+ { id:'lw-ii', name:'LightWalker® II', tier:'Advanced', desc:'Dual-wavelength full dental + facial aesthetic crossover', modality:'Er:YAG + Nd:YAG' },
+ { id:'lw-max', name:'LightWalker® MAX', tier:'Elite', desc:'Full dental + Fotona4D® aesthetic crossover, 30+ indications', modality:'Er:YAG + Nd:YAG + full pulse suite' },
+];
+const AESTH_DEVICES = [
+ { id:'xs-dyn', name:'XS Dynamis', tier:'Foundation', desc:'Er:YAG resurfacing, soft tissue surgery, GYN', modality:'Er:YAG 2940nm' },
+ { id:'xp-dyn', name:'XP Dynamis', tier:'Foundation', desc:'Nd:YAG hair removal, vascular, skin rejuvenation', modality:'Nd:YAG 1064nm' },
+ { id:'tw-intima', name:'TimeWalker® IntimaLaser', tier:'Advanced', desc:'Dual-wavelength skin resurfacing, GYN, vascular, pain', modality:'Er:YAG + Nd:YAG dual-wavelength' },
+ { id:'tw-4d', name:'TimeWalker® Fotona4D® Pro', tier:'Advanced', desc:'Full facial rejuvenation platform, 4D protocols', modality:'Er:YAG + Nd:YAG full pulse suite' },
+ { id:'sp-pro', name:'SP Dynamis Pro', tier:'Elite', desc:'50+ FDA cleared applications, full aesthetic platform', modality:'Er:YAG + Nd:YAG + QCW + TURBO' },
+ { id:'dyn-max', name:'Dynamis MAX', tier:'Elite', desc:'100+ treatment options, CoolMist™ integrated cooling', modality:'Er:YAG + Nd:YAG full suite' },
+ { id:'sw-maqx', name:'StarWalker® MaQX', tier:'Elite', desc:'14 modalities, Q-switched tattoo, pigment, FracTAT®', modality:'Nd:YAG + 532nm + 585nm + 650nm' },
+ { id:'sw-pqx', name:'StarWalker® PQX', tier:'Elite', desc:'Highest pico power, 2.7GW peak, multi-color tattoo', modality:'Picosecond Nd:YAG, 300ps, 2.7GW' },
+ { id:'starformer',name:'StarFormer®', tier:'Entry-Mid', desc:'HIMS muscle stimulation, body contouring, pelvic floor', modality:'High Intensity Magnetic Stimulation' },
+];
+const STARFORMER_NO_LINEUP = true;
+const VIEWS = [
+ { id:'vs-comp', name:'Compare vs Market', icon:'⚔️', desc:'Compare this device against key market competitors.', use:'Use when a prospect is evaluating Fotona® against a competing brand.' },
+ { id:'vs-lineup', name:'Compare Within Fotona® Portfolio', icon:'📊', desc:'See how this device sits within the Fotona® lineup.', use:'Use when helping a prospect understand which Fotona® device fits their needs.' },
+ { id:'standalone',name:'Quick Device Overview', icon:'🔍', desc:'Clean spec card for just this device.', use:'Use for a fast overview in a live conversation or leave-behind.' },
+];
+// ─── COMPETITOR BRANDS ───────────────────────
+const DENTAL_COMPETITORS = [
+ { id:'biolase', name:'Biolase', desc:'Er,Cr:YSGG all-tissue dental laser platform', modality:'Er,Cr:YSGG 2780nm, Diode 940nm' },
+ { id:'denmat', name:'DenMat', desc:'Entry diode soft tissue laser', modality:'Diode 810nm' },
+ { id:'amd', name:'AMD Lasers', desc:'Entry diode soft tissue and hygiene', modality:'Diode 810–980nm' },
+ { id:'ultradent', name:'Ultradent', desc:'Dual-wavelength diode, soft tissue and PBM', modality:'Dual diode 810nm + 980nm' },
+ { id:'periolase', name:'PerioLase', desc:'Nd:YAG periodontal specialist system', modality:'Nd:YAG 1064nm' },
+ { id:'convergent', name:'Convergent Dental', desc:'CO₂ all-tissue anesthesia-free platform', modality:'CO₂ 9.3μm' },
+ { id:'deka', name:'DEKA', desc:'CO₂ and Nd:YAG soft tissue dental systems', modality:'CO₂ 10,600nm + Nd:YAG' },
+ { id:'dentsply', name:'Dentsply Sirona', desc:'Triple-wavelength diode, DSO and GP focused', modality:'Diode 445nm + 970nm + 660nm' },
+ { id:'lightscalpel',name:'LightScalpel', desc:'CO₂ specialist: TOTS, frenectomy, sleep dentistry', modality:'CO₂ 10,600nm' },
+ { id:'bienair', name:'Bien-Air', desc:'Electric micromotor implantology, no laser', modality:'Electric micromotor, rotary only' },
+];
+const AESTH_COMPETITORS = [
+ { id:'cartessa', name:'Cartessa', desc:'Multi-platform distributor, broad aesthetics coverage', modality:'CO₂, Alexandrite, RF, IPL, picosecond' },
+ { id:'cynosure', name:'Cynosure Lutronic', desc:'Broad energy-based portfolio post-merger', modality:'RF, Alexandrite, Nd:YAG, CO₂, picosecond' },
+ { id:'btl', name:'BTL', desc:'HIFEM body contouring and facial RF platforms', modality:'HIFEM, RF, ultrasound, electromagnetic' },
+ { id:'sofwave', name:'Sofwave', desc:'Ultrasound skin tightening and muscle activation', modality:'SUPERB ultrasound, plyometric muscle activation' },
+ { id:'candela', name:'Candela', desc:'Multi-device hair, pigment, vascular, tattoo', modality:'Alexandrite, Nd:YAG, picosecond, IPL, PDL' },
+ { id:'lumenis', name:'Lumenis', desc:'Full-service IPL, CO₂, Alexandrite, RF platform', modality:'IPL XPL, Alexandrite, CO₂, RF, fractional' },
+ { id:'jeisys', name:'Jeisys', desc:'RF microneedling and CO₂ mid-market entry', modality:'RF microneedling, bipolar RF, CO₂' },
+ { id:'aerolase', name:'Aerolase', desc:'1064nm and Er:YAG skin-type inclusive platform', modality:'Nd:YAG 1064nm, Er:YAG 2940nm, 308nm excimer' },
+ { id:'amp', name:'AMP Lasers', desc:'RF microneedling and biotherapy bundled model', modality:'RF microneedling, plasma, hydrodermabrasion' },
+ { id:'cutera', name:'Cutera', desc:'Multi-category aesthetics: acne, body, skin', modality:'1726nm, CO₂, RF microneedling, Nd:YAG, EMS' },
+ { id:'sciton', name:'Sciton', desc:'Premium Er:YAG, BBL, hybrid fractional platform', modality:'Er:YAG, Nd:YAG, BBL, hybrid fractional 1470nm' },
+ { id:'inmode', name:'InMode', desc:'RF microneedling, body contouring, GYN wellness', modality:'RF microneedling, RFAL, bipolar RF, IPL, diode' },
+ { id:'alma', name:'Alma Lasers', desc:'Broad mid-tier multi-platform aesthetics', modality:'Diode, CO₂, RF microneedling, ultrasound, lipolysis' },
+ { id:'solta', name:'Solta Medical', desc:'Premium RF tightening and fractional resurfacing', modality:'Monopolar RF, fractional 1550nm + 1927nm, ultrasound' },
+];
+// ─── COMPETITOR BATTLECARDS ──────────────────
+const COMPETITOR_BATTLECARDS = {
+ biolase: { deviceStrengths:'Er,Cr:YSGG enables true all-tissue hard and soft tissue capability | All-tissue dental coverage including endo perio implant and restorative | Anesthesia reduction for most soft tissue procedures', deviceWeaknesses:'Single Er,Cr:YSGG modality — no Nd:YAG wavelength | No facial aesthetic crossover | No proprietary protocols beyond standard dental indications | Cross-specialty versatility limited to single wavelength', modality:'Er,Cr:YSGG 2780nm, Diode 940nm', indications:'All-tissue cutting, hard tissue prep, endo, perio, implant, restorative, whitening, hygiene, pain therapy', categories:'Hard tissue, soft tissue, perio, endo, hygiene, implant', pricing:'Entry-Mid', targetBuyer:'GP, DSO, hygiene-driven practice, first-time laser buyer', strengths:'Largest installed base in U.S. dental laser market, Extensive DSO partnerships drive scale and adoption, Waterlase Er,Cr:YSGG enables true all-tissue capability, Strong training and certification programs via WCLI, MegaGen acquisition signals renewed investment and commitment', weakness:'Chapter 11 bankruptcy October 2024, acquired by MegaGen November 2024, only ~99 employees, U.S. laser revenue declined from $6.3M to $3.6M, single Er,Cr:YSGG modality limits cross-specialty versatility, no facial aesthetic crossover', bestFotona:'LightWalker II, LightWalker MAX' },
+ denmat: { deviceStrengths:'Whole-team usability across all practice roles | Simple diode operation with minimal setup | Covers core soft tissue and hygiene indications', deviceWeaknesses:'Single diode modality only — no hard tissue capability | No endo capability | No facial aesthetic crossover | Minimal clinical depth beyond basic soft tissue', modality:'Diode 810nm, 3W continuous, 5W pulse max', indications:'Soft tissue surgery, hygiene, perio adjunct, whitening, general soft tissue management', categories:'Soft tissue only', pricing:'Entry', targetBuyer:'GP, first-time laser buyer, budget-conscious practice', strengths:'Established dental brand with strong whitening and cosmetic positioning, Low price point reduces adoption barrier, Whole-team usability makes it accessible across practice roles, Simple intuitive operation requires minimal training', weakness:'Single diode modality, no hard tissue capability, no endo capability, no facial aesthetic crossover, minimal clinical depth, limited revenue expansion beyond basic soft tissue', bestFotona:'LightWalker STE Pro Plus II' },
+ amd: { deviceStrengths:'Compact portable design suitable for small operatories | Covers core soft tissue and hygiene indications | Simple single-modality operation', deviceWeaknesses:'Single diode modality only — no hard tissue capability | No endo capability | No facial aesthetic crossover | Limited clinical range beyond soft tissue', modality:'Diode 810–980nm', indications:'Soft tissue cutting, contouring, hemostasis, hygiene adjunct, perio, pain therapy', categories:'Soft tissue only', pricing:'Entry', targetBuyer:'GP, hygienist, first-step laser adopter, budget-driven practice', strengths:'Most affordable entry point in the dental laser market, Competitive distributor and bundled offers lower adoption cost, Compact portable design fits small operatories, Simple operation requires minimal staff training, Made in the USA manufacturing credibility', weakness:'Very small company (~19–25 employees, ~$5.3M revenue), single diode modality, no hard tissue capability, no endo capability, no facial aesthetic crossover, minimal R&D since March 2024 rebrand', bestFotona:'LightWalker STE Pro Plus II' },
+ ultradent: { deviceStrengths:'Dual-wavelength diode 810nm + 980nm combination | PBM therapy capability adds wellness revenue stream | 16 preset protocols reduce setup complexity', deviceWeaknesses:'Diode only — no Er:YAG or hard tissue capability | No endo capability | No facial aesthetic crossover | Limited clinical depth for specialist workflows', modality:'Dual-wavelength diode 810nm, 980nm, 100W peak super-pulsed', indications:'Soft tissue surgery, hygiene adjunct, sulcular debridement, perio, frenectomy, whitening, PBM therapy', categories:'Soft tissue, hygiene, PBM', pricing:'Entry', targetBuyer:'GP, hygiene-focused practice, first-time laser buyer', strengths:'World\'s first dual-wavelength diode laser, Strong Ultradent brand trust and loyalty across dental market, Wi-Fi dashboard for ROI tracking builds practice adoption case, 16 preset programs lower learning curve, Strong education-driven adoption model, PBM capability adds therapy revenue stream', weakness:'Diode only, no hard tissue or Er:YAG capability, no endo capability, no facial aesthetic crossover, limited clinical depth for specialist workflows', bestFotona:'LightWalker STE Pro Plus II, LightWalker II' },
+ periolase: { deviceStrengths:'FDA-cleared LANAP® perio regeneration protocol with human histologic proof | 90%+ patient acceptance vs 33% for traditional osseous surgery | LAPIP™ and BLAST™ protocols for peri-implantitis and implant integration', deviceWeaknesses:'Single Nd:YAG protocol dependency — no versatility beyond perio and implant | No hard tissue capability | No endo capability | No facial aesthetic crossover | Requires 5-day certification', modality:'Nd:YAG 1064nm, 6W free-running variable pulsed, 7 pulse durations', indications:'Periodontal disease (LANAP®), peri-implantitis (LAPIP™), implant integration (BLAST™), value-added soft and hard tissue procedures', categories:'Perio only, implant adjunct', pricing:'Mid', targetBuyer:'Periodontist, GP seeking perio profit center, implant-focused practice', strengths:'World\'s only FDA-cleared laser perio regeneration claim with human histologic proof, 90%+ patient acceptance rate vs 33% for traditional osseous surgery, Highly profitable procedure model with 6-month money-back clinical results guarantee, Established certification infrastructure via Institute for Advanced Laser Dentistry, Growing BLAST protocol expands relevance into implant-focused practices', weakness:'Single-protocol dependency, no hard tissue, esthetic, or general dentistry versatility, requires 5-day certification, very small company (~11–50 employees), no facial aesthetic crossover', bestFotona:'LightWalker II, SkyPulse®' },
+ convergent: { deviceStrengths:'Truly anesthesia-free all-tissue CO₂ capability | Novel 9.3μm wavelength optimized near peak hydroxyapatite absorption | Perioguide™ suture-free perio therapy protocol | Pediatric and TOTS clinical coverage', deviceWeaknesses:'Single CO₂ modality — no dual-wavelength capability | No Nd:YAG wavelength | No facial aesthetic crossover | Hard tissue limited to CO₂ — no Er:YAG precision', modality:'CO₂ 9.3μm', indications:'Cavity prep, restorative, soft tissue surgery, hygiene, osseous surgery, pediatric, TOTS, implants, cosmetic, Perioguide™ suture-free perio therapy', categories:'All-tissue, hard tissue, soft tissue, perio, hygiene, pediatric', pricing:'Premium', targetBuyer:'GP, DSO, hygiene-driven practice, pediatric dentist, anesthesia-free positioning buyer', strengths:'Truly anesthesia-free all-tissue capability is a powerful patient comfort differentiator, Novel 9.3μm wavelength near peak hydroxyapatite absorption for superior hard tissue precision, Strong GP and hygiene market positioning, Pediatric and TOTS appeal broadens buyer base, Perioguide™ suture-free perio therapy adds incremental revenue stream', weakness:'Single CO₂ platform, no dual-wavelength capability, no facial aesthetic crossover, dependent on GP and hygiene segments for growth, limited international footprint', bestFotona:'LightWalker II, LightWalker MAX' },
+ deka: { deviceStrengths:'Established CO₂ platform for soft tissue and oral surgery | CO₂ precision for implantology and oral surgery | Nd:YAG available as separate SmartPerio device for perio', deviceWeaknesses:'Single-wavelength systems — multiple devices required for full coverage | CO₂ requires higher technique proficiency | No facial aesthetic crossover | No dual-wavelength single-platform solution', modality:'CO₂ 10,600nm RF-excited ultrapulsed, Nd:YAG 1064nm', indications:'Soft tissue surgery, perio, endo adjunct, oral surgery, implantology, hygiene, general dentistry', categories:'Soft tissue, perio, endo adjunct, oral surgery, implantology', pricing:'Mid', targetBuyer:'GP, periodontist, oral surgeon, specialist seeking CO₂ soft tissue precision', strengths:'Strong Italian engineering legacy as part of El.En. Group, Clinically credible CO₂ platform well established in soft tissue and surgical applications, ~900 dental lasers in U.S. market demonstrates meaningful installed base, 120+ country global distribution provides broad international reach, Procedure-focused selling model resonates with specialist buyers', weakness:'Single-wavelength systems require multiple device purchases for full coverage, CO₂ requires higher technique proficiency, no facial aesthetic crossover, distributor-led with inconsistent support', bestFotona:'LightWalker II, SkyPulse®' },
+ dentsply: { deviceStrengths:'Triple-wavelength diode 445nm + 970nm + 660nm in one device | 20+ soft tissue indications covered | PBM therapy capability included', deviceWeaknesses:'Diode only — no hard tissue or Er:YAG capability | No endo capability beyond adjunct | No facial aesthetic crossover | Limited to soft tissue clinical depth', modality:'Triple-wavelength diode 445nm, 970nm, 660nm; dual-wavelength 970nm, 660nm', indications:'Soft tissue surgery, perio, endo adjunct, implantology, hygiene, PBM, whitening, pain therapy', categories:'Soft tissue, perio, endo adjunct, hygiene, PBM', pricing:'Entry-Mid', targetBuyer:'GP, DSO, dental school, practice already in Dentsply equipment ecosystem', strengths:'World\'s first triple-wavelength dental diode laser, Deep integration into Dentsply Sirona digital workflow ecosystem creates strong ecosystem lock-in, 20+ indications provide broad soft tissue coverage, Massive global brand presence and distribution infrastructure, Bundled purchasing with chair units and equipment lowers per-item price resistance', weakness:'Diode only, no hard tissue or Er:YAG capability, no endo capability beyond adjunct, no facial aesthetic crossover, bundled OEM positioning, dealer-dependent', bestFotona:'LightWalker II, LightWalker STE Pro Plus II' },
+ lightscalpel:{ deviceStrengths:'All-metal CO₂ laser tubes rated 45000 hours — exceptional durability | No disposable tips or fibers required | Dual dental and medical device clearances | Strong frenectomy and TOTS clinical application', deviceWeaknesses:'CO₂ soft tissue only — no hard tissue capability | No endo capability | No facial aesthetic crossover | Single CO₂ modality limits versatility', modality:'CO₂ 10,600nm, super-pulse, continuous wave and pulsed modes', indications:'Soft tissue surgery, frenectomy, tongue-tie, TOTS, periodontics, implantology, sleep dentistry, crown lengthening, pediatric', categories:'Soft tissue, frenectomy, TOTS, perio, implant adjunct, sleep, pediatric', pricing:'Mid', targetBuyer:'Oral surgeon, pediatric dentist, TOTS and frenectomy specialist, sleep dentistry practice', strengths:'All-metal CO₂ laser tubes rated 45,000 hours deliver exceptional durability and low maintenance cost, Dual dental and medical clearances broaden practice application scope, Strong TOTS and frenectomy clinical reputation drives specialist referrals, No disposable tips or fibers required reduces long-term operating cost, Focused training and support model builds deep practitioner loyalty', weakness:'CO₂ soft tissue only, no hard tissue capability, no endo capability, no facial aesthetic crossover, very small company (~25–30 employees, ~$2M revenue), limited international distribution', bestFotona:'LightWalker II, LightWalker MAX' },
+ bienair: { deviceStrengths:'iPad-controlled digital implantology workflow via iChiropro | Swiss-engineered precision handpiece systems | Purpose-built for guided surgery and implant accuracy', deviceWeaknesses:'No laser platform — purely mechanical and rotary | No energy-based treatment capability of any kind | No soft or hard tissue laser indications | No aesthetic crossover', modality:'Electric micromotor, iPad-controlled digital implantology, precision rotary tools, no laser', indications:'Implantology, restorative, endodontic, oral surgery, guided surgery, multi-specialty dentistry', categories:'Implantology, restorative, endo, oral surgery, no laser procedures', pricing:'Premium', targetBuyer:'Implantologist, oral surgeon, restorative-focused GP, esthetic-forward dental practice', strengths:'Swiss-engineered precision handpiece systems with strong reputation for durability and reliability, iChiropro iPad-controlled implantology system is a genuine digital workflow differentiator, Family-owned since 1959 with strong brand authenticity, CA NOVA recognized as Dentistry Today Top 100 product 2025, Strong implantology specialist loyalty and referral base', weakness:'No laser platform whatsoever, purely mechanical and rotary, no energy-based treatment capability, no facial aesthetic crossover', bestFotona:'LightWalker MAX' },
+ cartessa: { deviceStrengths:'Broad multi-category device portfolio covering resurfacing hair body pigment and tattoo | Multiple OEM platforms available under one distributor relationship', deviceWeaknesses:'Consumable costs across multiple platforms | Multiple separate devices required for full coverage | No single-platform dual-wavelength Er:YAG and Nd:YAG solution | Lower clinical research depth vs direct OEM manufacturers', modality:'Fractional CO₂, CO₂ + 1570nm hybrid, Alexandrite + Nd:YAG, monopolar RF, hybrid RFMN, IPL + RF + EMS, picosecond, laser lipolysis, aqua-delivery', indications:'Resurfacing, hair removal, tightening, body contouring, pigment and tattoo removal, facial rejuvenation', categories:'Skin, hair, body, vascular, pigment, tattoo', pricing:'Entry-Premium', targetBuyer:'Med-spa, dermatology, plastic surgery group seeking differentiated branded platforms', strengths:'Exclusive U.S. distribution partnerships with leading global OEMs create portfolio differentiation, Strong marketing and business support model helps practices build revenue around each platform, Broad multi-category device portfolio covers most aesthetic indications, Competitive pricing vs direct OEM, Fast-growing med-spa and aesthetic group footprint', weakness:'Distributor model limits control over technology development, heavy reliance on DEKA creates manufacturer concentration risk, consumable costs across several platforms, lower clinical research depth vs OEM competitors', bestFotona:'SP Dynamis Pro, StarWalker MaQX' },
+ cynosure: { deviceStrengths:'PicoSure Pro picosecond platform for tattoo and pigment removal | Dual Alexandrite and Nd:YAG wavelength coverage across devices | Fractional CO₂ and non-ablative resurfacing options available', deviceWeaknesses:'Portfolio requires multiple device purchases for full coverage | Several platforms carry consumable costs | No single-platform Er:YAG and Nd:YAG dual-wavelength solution | Some legacy systems aging within portfolio', modality:'Multifrequency monopolar RF, RF microneedling, 755nm Alexandrite, 1064nm Nd:YAG, picosecond, fractional CO₂, 1550nm fractional, non-ablative laser', indications:'Hair removal, skin tightening, resurfacing, pigmentation, tattoo removal, body contouring, vascular', categories:'Skin, hair, body, vascular, pigment, tattoo, tightening', pricing:'Mid-Premium', targetBuyer:'Dermatologist, plastic surgeon, high-volume med-spa seeking broad energy-based coverage', strengths:'Broadest combined energy-based device portfolio in the market post-merger, Strong brand recognition across both Cynosure and Lutronic names in physician and med-spa segments, ~1,000 employees provides substantial sales and service infrastructure, PicoSure Pro remains a leading brand in picosecond tattoo and pigment removal, Deep clinical education and training resources across platforms', weakness:'Portfolio integration still evolving post-merger, brand identity less unified, several platforms carry consumable costs, some legacy systems aging, complex portfolio creates inconsistent sales messaging', bestFotona:'SP Dynamis Pro, StarWalker MaQX, XP Dynamis' },
+ btl: { deviceStrengths:'EMSCULPT NEO® HIFEM + synchronized RF combined body contouring | EMFACE® facial lifting without needles or surgery | EMSELLA® pelvic floor electromagnetic stimulation', deviceWeaknesses:'Single-indication platforms — multiple devices required for full coverage | No laser capability of any kind | No skin resurfacing or vascular treatment capability | Consumable cycle cards required per treatment', modality:'HIFEM®, synchronized RF, monopolar RF, ultrasound, fractional RF microneedling, electromagnetic stimulation', indications:'Body contouring, muscle toning, facial lifting, skin tightening, cellulite, pelvic health, pain relief', categories:'Body, muscle, face, pelvic floor, wellness', pricing:'Premium', targetBuyer:'Med-spa, cash-pay practice, high-throughput body and face volume practice', strengths:'EMSCULPT NEO® is one of the most recognized and demanded body contouring brands in aesthetics, Strong direct-to-consumer marketing drives patient demand into practices, EXOMIND® and EMFACE® expand into new high-growth categories, Recurring revenue cycle card model creates predictable cash flow for practices, ~1,000+ employees and global presence provide strong service and support infrastructure', weakness:'Single-indication platforms require multiple device purchases for full coverage, high total cost of ownership due to consumables and cycle cards, limited clinical depth vs multi-modality laser competitors, heavy reliance on consumer marketing', bestFotona:'SP Dynamis Pro, Dynamis MAX, StarFormer® (vs EMSCULPT NEO and EMSELLA)' },
+ sofwave: { deviceStrengths:'SUPERB™ mid-dermal ultrasound tightening without epidermal damage | Non-invasive lifting for brow neck and facial areas | PureImpact VIP muscle activation for body toning', deviceWeaknesses:'Two-platform portfolio limits treatment coverage | No laser resurfacing capability | No vascular or pigment treatment capability | Consumable-dependent model per treatment', modality:'SUPERB™ ultrasound mid-dermal, plyometric muscle activation (PureImpact VIP)', indications:'Skin tightening, wrinkle reduction, brow and neck lifting, acne scars, cellulite, upper arm laxity, muscle toning', categories:'Skin tightening, lifting, body toning', pricing:'Premium', targetBuyer:'Dermatology, plastic surgery, high-end practices focused on facial rejuvenation and non-invasive lifting', strengths:'SUPERB™ technology targets mid-dermal layer with precision ultrasound for skin tightening without epidermal damage, Strong positioning as a non-invasive facelift alternative resonates with no-downtime buyers, Growing clinical evidence base supports physician confidence, PureImpact VIP positions well in GLP-1 body contouring market, Clean two-platform portfolio simplifies sales and training messaging', weakness:'Two-platform portfolio limits coverage, consumable-driven model increases long-term ownership cost, limited versatility compared to laser-based platforms', bestFotona:'SP Dynamis Pro, TimeWalker Fotona4D Pro' },
+ candela: { deviceStrengths:'Gentle Pro dual-wavelength Alexandrite and Nd:YAG clinically validated for all skin types | PicoWay multi-wavelength picosecond for multi-color tattoo removal | Pulsed dye laser 595nm for vascular indications', deviceWeaknesses:'Multi-device ecosystem required for full coverage | No Er:YAG resurfacing capability | No single platform covers hair pigment vascular and resurfacing together | No facial protocol equivalent to Fotona4D®', modality:'755nm Alexandrite, Nd:YAG, picosecond, IPL, pulsed dye laser 595nm, RF microneedling, hydrodermabrasion', indications:'Hair removal, pigmentation, vascular, tattoo removal, skin resurfacing, rejuvenation, acne scars', categories:'Hair, skin, pigment, tattoo, vascular', pricing:'Premium', targetBuyer:'Dermatologist, plastic surgeon, high-end aesthetic practice seeking multi-device coverage', strengths:'Gold standard brand recognition in hair removal and vascular dermatology, Gentle Pro dual-wavelength platform is one of the most clinically validated hair removal systems on the market, PicoWay multi-wavelength picosecond system is a leading tattoo removal platform, ~600+ employees with strong U.S. service and support infrastructure, Deep physician loyalty built over decades in core dermatology', weakness:'Multi-device ecosystem increases total capital investment, portfolio fragmentation raises operational complexity, perceived as legacy brand, slower innovation cadence', bestFotona:'StarWalker MaQX, XP Dynamis, SP Dynamis Pro' },
+ lumenis: { deviceStrengths:'Stellar M22 multi-application IPL platform with broad skin indication coverage | SPLENDOR X BLEND X® simultaneous dual-wavelength hair removal | CO₂ resurfacing option available within portfolio', deviceWeaknesses:'Multiple devices required for full coverage | No single Er:YAG and Nd:YAG dual-wavelength platform | IPL-primary approach reduces per-system clinical differentiation | No proprietary non-ablative facial protocol equivalent to Fotona4D®', modality:'IPL XPL™, Alexandrite + Nd:YAG BLEND X®, CO₂ laser, RF, RF microneedling, DMR facial stimulation, fractional laser', indications:'Hair removal, skin rejuvenation, pigmentation, vascular, resurfacing, body contouring, hair loss, women\'s health', categories:'Hair, skin, vascular, pigment, body, resurfacing, women\'s health', pricing:'Premium', targetBuyer:'Dermatology, plastic surgery, multi-device aesthetic practice seeking proven full-service solutions', strengths:'One of the most established and clinically validated energy-based device companies globally, Founded 1966 with deep IP portfolio and clinical evidence base, Stellar M22 is a market-leading multi-application IPL platform, SPLENDOR X BLEND X® dual-wavelength hair removal is a differentiated technology, ~1,500+ employees provide strong global sales and service infrastructure', weakness:'Portfolio fragmentation requires multiple devices for full coverage, mixed modality approach reduces per-system differentiation, high total capital investment, perceived as legacy brand in some categories', bestFotona:'SP Dynamis Pro, StarWalker PQX, TimeWalker Fotona4D Pro' },
+ jeisys: { deviceStrengths:'Potenza dual-frequency RF microneedling — mono and bipolar 1MHz and 2MHz | Topical infusion capability during treatment | Fractional CO₂ resurfacing available within portfolio', deviceWeaknesses:'No laser wavelength capability — RF and CO₂ only | No Er:YAG or Nd:YAG | No vascular or pigment laser treatment | No facial protocol equivalent to Fotona4D®', modality:'RF microneedling mono and bipolar 1MHz + 2MHz, dual-mode monopolar + bipolar RF, fractional CO₂', indications:'Skin tightening, collagen remodeling, resurfacing, acne and scars, wrinkle reduction, topical infusion', categories:'Skin tightening, resurfacing, scar, pigment', pricing:'Mid', targetBuyer:'Med-spa, price-sensitive practice, first-time RF microneedling buyer', strengths:'Potenza dual-frequency RF microneedling is one of the most versatile and capable RF microneedling platforms on the market, Competitive pricing vs InMode and Cynosure creates strong value positioning, 250+ employees with growing U.S. presence and distribution infrastructure, Topical infusion capability adds treatment differentiation vs single-function RF competitors, Growing clinical data and case study library supports physician adoption', weakness:'Limited brand recognition in premium U.S. dermatology and plastics segments, distributor reliance creates inconsistent customer experience, narrow three-platform U.S. portfolio, less clinical depth and published validation', bestFotona:'SP Dynamis Pro, TimeWalker Fotona4D Pro' },
+ aerolase: { deviceStrengths:'650-microsecond Nd:YAG pulse effective across all Fitzpatrick skin types with minimal discomfort | 30+ cleared indications per device | No consumables required', deviceWeaknesses:'Single wavelength per device — no dual-wavelength protocol capability | No Er:YAG hard tissue or ablative resurfacing | Outcomes less robust for advanced resurfacing or surgical indications | No proprietary facial protocols', modality:'1064nm Nd:YAG 650-microsecond pulse, 2940nm Er:YAG 300-microsecond pulse, 308nm excimer', indications:'Acne, rosacea, pigmentation, vascular, hair removal, resurfacing, scars, autoimmune, psoriasis, PFB', categories:'Skin, hair, vascular, pigment, medical dermatology', pricing:'Mid', targetBuyer:'Dermatology, diverse market med-spa, practice prioritizing skin-type inclusivity and high-margin treatments', strengths:'650-microsecond pulse technology delivers effective treatment across all skin types with minimal discomfort, Strong diversity and inclusion positioning resonates in multicultural markets, 30+ cleared indications per device creates strong ROI story for single-device buyers, No consumables and low operating costs improve practice economics, Growing brand recognition and physician advocacy within dermatology community', weakness:'Single wavelength per device limits multi-wavelength protocol versatility, outcomes less robust for advanced resurfacing or surgical-level indications, perceived as mid-tier vs premium by high-end dermatology buyers', bestFotona:'SP Dynamis Pro, XP Dynamis' },
+ amp: { deviceStrengths:'RF microneedling plasma technology and PRP biotherapy across portfolio | Broad aesthetic treatment category coverage', deviceWeaknesses:'No proprietary laser wavelength technology | No Er:YAG or Nd:YAG laser capability | Limited clinical depth and published validation | No facial protocol equivalent to Fotona4D®', modality:'RF microneedling, focused RF, plasma technology, hydrodermabrasion, PRP, exosomes, biotherapy serums', indications:'Skin tightening, resurfacing, acne and scars, hair loss, skin rejuvenation, PRP treatments, vascular', categories:'Skin, hair, body, vascular, biotherapy', pricing:'Below premium OEM pricing, biotherapy consumable model', targetBuyer:'Med-spa, dermatology practice seeking differentiated devices with turnkey business support and bundled biotherapy', strengths:'Turnkey business model bundles devices with biotherapy consumables and marketing support, Below-premium pricing lowers capital barrier for smaller practices, Broad portfolio covers most aesthetic treatment categories, Biotherapy and exosome integration is a growing differentiator in med-spa market, Strong practice development support resonates with new and growing clinics', weakness:'Distributor model limits control over technology development, no proprietary device manufacturing, limited brand recognition vs established OEM laser companies, less clinical depth and published validation', bestFotona:'SP Dynamis Pro, TimeWalker Fotona4D Pro' },
+ cutera: { deviceStrengths:'AviClear® first and only FDA-cleared laser for all acne severities | excel V+ clinically proven for vascular and pigment | Multi-platform portfolio covers skin body hair and vascular', deviceWeaknesses:'Multiple separate devices required for full coverage | No Er:YAG resurfacing wavelength | No single dual-wavelength Er:YAG and Nd:YAG platform | No proprietary non-ablative facial protocol', modality:'1726nm acne laser, fractional CO₂, RF microneedling, 532nm and 1064nm Nd:YAG, monopolar RF, EMS, IPL + laser', indications:'Acne, body contouring, muscle toning, skin resurfacing, vascular, pigmentation, hair removal, tattoo removal', categories:'Skin, body, hair, vascular, pigment, tattoo, acne', pricing:'Mid-Premium', targetBuyer:'Multi-category aesthetic practice, med-spa seeking flexible entry points across skin and body', strengths:'AviClear® is the first and only FDA-cleared laser for all acne severities creating a highly defensible category position, Broad multi-platform portfolio covers skin, body, hair, vascular, and pigment, Emerged from bankruptcy with $400M debt reduction creating leaner financial structure, excel V+ is a clinically proven vascular and pigment workhorse with strong physician loyalty, ~430 employees with established U.S. sales and service infrastructure', weakness:'Chapter 11 bankruptcy March 2025, emerged private May 2025 after $400M debt reduction, revenue declined to $138.5M in 2024, portfolio fragmentation, mixed brand perception in premium dermatology', bestFotona:'SP Dynamis Pro, TimeWalker Fotona4D Pro' },
+ sciton: { deviceStrengths:'HALO TRIBRID hybrid fractional 1470nm and 2940nm for combined resurfacing | BBL HEROic broadband light with strong published longevity clinical data | Er:YAG and Nd:YAG wavelengths available within modular Joule platform', deviceWeaknesses:'Multiple handpieces required to access full wavelength range | No single-device dual-wavelength solution | No proprietary intraoral protocol equivalent to NightLase® or Fotona4D® | Consumable handpiece costs apply', modality:'Er:YAG, Nd:YAG, broadband light BBL, hybrid fractional 1470nm + 2940nm, non-ablative 1927nm', indications:'Skin resurfacing, vascular and pigment correction, hair removal, skin rejuvenation, body BBL treatments', categories:'Skin, hair, vascular, pigment, body', pricing:'Premium', targetBuyer:'Core dermatologist, plastic surgeon, high-end physician-led aesthetic practice', strengths:'BBL HEROic is the most clinically validated broadband light platform in physician aesthetics with strong published longevity data, HALO TRIBRID hybrid fractional is a leading and highly demanded resurfacing procedure in core dermatology, Education-first approach builds deep physician loyalty and clinical credibility, ~457 employees with strong U.S. direct sales model and clinical education infrastructure, Premium positioning and limited discounting protect brand value', weakness:'Limited scalability due to resource-intensive education-first model and high ASPs, low consumer brand awareness outside physician circles, concentrated portfolio limits broader device diversification', bestFotona:'SP Dynamis Pro, Dynamis MAX, TimeWalker Fotona4D Pro' },
+ inmode: { deviceStrengths:'Morpheus8 RF microneedling with fractional bipolar delivery | RFAL minimally invasive body contouring | BodyTite and FaceTite RF-assisted lipolysis capability', deviceWeaknesses:'Technology concentrated in RF — no laser wavelength capability | No Er:YAG or Nd:YAG | No ablative laser resurfacing | No vascular laser treatment | Consumable-dependent model increases per-treatment cost', modality:'RF microneedling bipolar and fractionated, RFAL minimally invasive, hands-free bipolar RF, EMS, IPL, 755nm, 810nm, 1064nm laser, diode hair removal', indications:'Skin tightening, fat remodeling, hair removal, pigmentation, women\'s wellness, body contouring, facial lifting', categories:'Skin, hair, body, women\'s wellness, face', pricing:'Mid-Premium', targetBuyer:'Med-spa, hybrid clinic, cash-pay practice seeking fast ROI and strong consumer brand recognition', strengths:'Morpheus8 is one of the most recognized and consumer-demanded aesthetic device brands globally, Strong direct-to-consumer marketing model drives patient demand into practices, Broad portfolio covers skin, body, hair, and women\'s wellness, RFAL minimally invasive technology is a unique differentiator vs non-invasive-only competitors, ~599 employees with global presence and strong U.S. sales infrastructure', weakness:'Technology concentrated in RF limits versatility across laser-based and multi-wavelength procedures, consumable-dependent model increases long-term ownership costs, consumer-focused branding undercuts credibility with core physicians, revenue declined 20% in 2024', bestFotona:'SP Dynamis Pro, TimeWalker IntimaLaser, Dynamis MAX' },
+ alma: { deviceStrengths:'Soprano Titanium diode hair removal across all skin types | Broadest platform portfolio covering hair skin body GYN and hair restoration | Alma TED non-invasive hair restoration capability', deviceWeaknesses:'Multiple separate devices required for full coverage | No single Er:YAG and Nd:YAG dual-wavelength platform | No proprietary non-ablative facial protocol equivalent to Fotona4D® | High SKU count increases operational complexity', modality:'Diode, CO₂ + 1570nm hybrid, RF microneedling plasma RF, ultrasound + RF contouring, acoustic wave, laser lipolysis', indications:'Hair removal, resurfacing, tightening, contouring, pigmentation, hair loss, women\'s and men\'s wellness', categories:'Hair, skin, body, pigment, women\'s wellness, hair loss', pricing:'Mid', targetBuyer:'High-volume med-spa, multi-specialty clinic seeking versatile treatments across hair, skin, and body', strengths:'Soprano Titanium is one of the most widely adopted hair removal platforms globally with strong clinical validation, Broadest platform portfolio of any single aesthetics company covering hair, skin, body, GYN, and hair restoration, ~1,015 employees through Sisram Group with strong global distribution, Alma TED hair restoration is a growing differentiator in an underserved category, Sisram revenue of $349M demonstrates financial scale and stability', weakness:'Mid-tier pricing and broad range dilutes premium brand perception, high SKU count increases sales and service complexity, marketing breadth may overshadow clinical differentiation in physician-driven segments', bestFotona:'SP Dynamis Pro, XP Dynamis, StarWalker MaQX' },
+ solta: { deviceStrengths:'Thermage FLX monopolar RF for non-invasive skin tightening | Fraxel fractional 1550nm and 1927nm resurfacing | Clear + Brilliant gentle fractional for prejuvenation', deviceWeaknesses:'No Er:YAG or Nd:YAG laser wavelength | No single device covers tightening and resurfacing together | Thermage consumable tips required per treatment | No proprietary facial protocol equivalent to Fotona4D®', modality:'Monopolar RF, fractional 1550nm + 1927nm lasers, gentle fractional 1440nm and 1927nm, ultrasound-assisted liposuction', indications:'Skin tightening, resurfacing, prejuvenation, body contouring, scar and pigment correction', categories:'Skin tightening, resurfacing, body contouring', pricing:'Premium', targetBuyer:'Premium clinic, dermatology, plastics prioritizing patient demand and strong brand recognition', strengths:'Thermage FLX is one of the most recognized non-invasive skin tightening brand names in consumer aesthetics globally, Fraxel is the gold standard fractional resurfacing brand with 20+ years of clinical evidence, Clear + Brilliant is a leading prejuvenation entry platform with strong patient demand among younger demographics, VASERlipo is a leading ultrasound-assisted liposuction system with strong plastic surgery adoption, Bausch Health backing provides financial stability and global distribution infrastructure', weakness:'Aging product lineup reduces perceived innovation, focused four-device range restricts broader market adoption, slower R&D pace, consumable-dependent Thermage tips model increases long-term cost', bestFotona:'SP Dynamis Pro, TimeWalker Fotona4D Pro' },
+};
+// ─── COMPETITOR DEVICE MATRICES ─────────────
+const COMPETITOR_DEVICES = {
+ biolase: {
+ attrs: DENTAL_ATTRS,
+ devices: ['Epic X™','Epic Hygiene™','Waterlase MDX®','Waterlase iPlus™'],
+ rows: {
+ 'Modality / Wavelength': ['Diode 940nm','Diode 940nm','Er,Cr:YSGG 2780nm, diode','Er,Cr:YSGG 2780nm, diode'],
+ 'Key Indications': ['Soft tissue, whitening, hygiene, pain therapy','Hygiene, non-surgical perio, pain relief','All-tissue, endo, perio, hygiene, whitening','All-tissue, endo, perio, implant, hygiene, whitening'],
+ 'Hard Tissue Capability': ['None','None','Full Er,Cr:YSGG','Full Er,Cr:YSGG'],
+ 'Anesthesia Requirement': ['Required for most','Required for most','Reduced for soft tissue','Reduced for soft tissue'],
+ 'Clinical Versatility': ['Soft tissue and hygiene only, no facial aesthetic crossover','Hygiene focused, no facial aesthetic crossover','Full all-tissue dental, no facial aesthetic crossover','Full all-tissue dental, premium flagship, no facial aesthetic crossover'],
+ 'Consumable Cost': ['Medium, tips and accessories','Medium, tips','Medium, tips and fibers','Medium, tips and fibers'],
+ 'Pricing Tier': ['Entry','Entry','Mid','Mid-Premium'],
+ }
+ },
+ denmat: {
+ attrs: DENTAL_ATTRS,
+ devices: ['SOL® Desktop','SOL® Portable'],
+ rows: {
+ 'Modality / Wavelength': ['Diode 810nm, 3W continuous, 5W pulse','Diode 810nm, 3W continuous, 5W pulse'],
+ 'Key Indications': ['Soft tissue surgery, hygiene, perio adjunct, whitening','Soft tissue surgery, hygiene, perio adjunct, whitening'],
+ 'Hard Tissue Capability': ['None','None'],
+ 'Anesthesia Requirement': ['Required for most','Required for most'],
+ 'Clinical Versatility': ['Soft tissue only, whole-team use, no facial aesthetic crossover','Soft tissue only, portable, no facial aesthetic crossover'],
+ 'Consumable Cost': ['Low','Low'],
+ 'Pricing Tier': ['Entry','Entry'],
+ }
+ },
+ amd: {
+ attrs: DENTAL_ATTRS,
+ devices: ['Picasso Clario','Picasso Lite+','Picasso+','Hygea','Precise LTM','Pioneer Elite'],
+ rows: {
+ 'Modality / Wavelength': ['Diode 810–980nm','Diode 810–980nm','Diode 810–980nm','Diode 810–980nm','Diode 810–980nm','Diode 810–980nm'],
+ 'Key Indications': ['Hygiene, soft tissue','Soft tissue, hygiene, perio','Soft tissue, contouring, hemostasis, perio','Hygiene focused','Soft tissue, pain therapy','Soft tissue, full procedure range'],
+ 'Hard Tissue Capability': ['None','None','None','None','None','None'],
+ 'Anesthesia Requirement': ['Required for most','Required for most','Required for most','Required for most','Required for most','Required for most'],
+ 'Clinical Versatility': ['Hygiene entry, no facial aesthetic crossover','Hygiene and soft tissue, no facial aesthetic crossover','Full soft tissue range, no facial aesthetic crossover','Hygiene only, no facial aesthetic crossover','Soft tissue and pain, no facial aesthetic crossover','Full soft tissue, no facial aesthetic crossover'],
+ 'Consumable Cost': ['Low','Low','Low','Low','Low','Low'],
+ 'Pricing Tier': ['Entry','Entry','Entry','Entry','Entry','Entry'],
+ }
+ },
+ ultradent: {
+ attrs: DENTAL_ATTRS,
+ devices: ['Gemini™ 810 + 980','Gemini EVO™'],
+ rows: {
+ 'Modality / Wavelength': ['Dual diode 810nm, 980nm, 20W peak','Dual diode 810nm, 980nm, 100W peak super-pulsed'],
+ 'Key Indications': ['Soft tissue surgery, hygiene, perio adjunct, frenectomy, whitening','Soft tissue surgery, hygiene adjunct, sulcular debridement, perio, frenectomy, whitening, PBM'],
+ 'Hard Tissue Capability': ['None','None'],
+ 'Anesthesia Requirement': ['Required for most','Required for most'],
+ 'Clinical Versatility': ['Soft tissue, world\'s first dual-wavelength diode, no facial aesthetic crossover','Soft tissue, PBM, Wi-Fi dashboard ROI tracking, 16 presets, no facial aesthetic crossover'],
+ 'Consumable Cost': ['Low, tips only','Low, tips only'],
+ 'Pricing Tier': ['Entry','Entry-Mid'],
+ }
+ },
+ periolase: {
+ attrs: DENTAL_ATTRS,
+ devices: ['PerioLase® MVP-7™'],
+ rows: {
+ 'Modality / Wavelength': ['Nd:YAG 1064nm, 6W free-running variable pulsed, 7 pulse durations'],
+ 'Key Indications': ['Periodontal disease (LANAP®), peri-implantitis (LAPIP™), implant integration (BLAST™), value-added soft and hard tissue'],
+ 'Hard Tissue Capability': ['None'],
+ 'Anesthesia Requirement': ['Reduced, LANAP protocol often performed without traditional anesthesia'],
+ 'Clinical Versatility': ['Perio and implant only, single-protocol system, no facial aesthetic crossover'],
+ 'Consumable Cost': ['Low, fiber tips'],
+ 'Pricing Tier': ['Mid'],
+ }
+ },
+ convergent: {
+ attrs: DENTAL_ATTRS,
+ devices: ['Solea® CO₂ Laser','Solea® Perioguide™'],
+ rows: {
+ 'Modality / Wavelength': ['CO₂ 9.3μm, novel wavelength near peak hydroxyapatite absorption','CO₂ 9.3μm, periodontal application'],
+ 'Key Indications': ['Cavity prep, restorative, soft tissue surgery, hygiene, osseous surgery, pediatric, TOTS, implants, cosmetic','Suture-free periodontal therapy, minimally invasive perio'],
+ 'Hard Tissue Capability': ['All-tissue CO₂','Soft tissue and osseous only'],
+ 'Anesthesia Requirement': ['Anesthesia-free','Anesthesia-free'],
+ 'Clinical Versatility': ['All-tissue GP and hygiene focus, no facial aesthetic crossover','Perio therapy focused, no facial aesthetic crossover'],
+ 'Consumable Cost': ['Low, minimal','Low, minimal'],
+ 'Pricing Tier': ['Premium','Add-on to Solea system'],
+ }
+ },
+ deka: {
+ attrs: DENTAL_ATTRS,
+ devices: ['SmartXide Ultraspeed2 CO₂','US-20D CO₂','SmartPerio Nd:YAG'],
+ rows: {
+ 'Modality / Wavelength': ['CO₂ 10,600nm RF-excited ultrapulsed','CO₂ 10,600nm','Nd:YAG 1064nm'],
+ 'Key Indications': ['Soft tissue surgery, perio, endo adjunct, oral surgery, implantology, general dentistry','Soft tissue surgery, perio, oral and maxillofacial surgery','Perio, endo adjunct, soft tissue'],
+ 'Hard Tissue Capability': ['CO₂ soft tissue only','CO₂ soft tissue only','None'],
+ 'Anesthesia Requirement': ['Required for most','Required for most','Required for most'],
+ 'Clinical Versatility': ['Broad soft tissue, gold standard CO₂ speed and versatility, no facial aesthetic crossover','Established soft tissue workhorse, no facial aesthetic crossover','Perio and endo adjunct only, no facial aesthetic crossover'],
+ 'Consumable Cost': ['Low','Low','Low'],
+ 'Pricing Tier': ['Mid-Premium','Mid','Mid'],
+ }
+ },
+ dentsply: {
+ attrs: DENTAL_ATTRS,
+ devices: ['SiroLaser Blue','SiroLaser Advance Plus'],
+ rows: {
+ 'Modality / Wavelength': ['Triple-wavelength diode 445nm, 970nm, 660nm','Dual-wavelength diode 970nm, 660nm'],
+ 'Key Indications': ['Soft tissue surgery, perio, endo adjunct, implantology, hygiene, PBM, whitening, pain therapy','Soft tissue surgery, perio, endo adjunct, hygiene, PBM'],
+ 'Hard Tissue Capability': ['None','None'],
+ 'Anesthesia Requirement': ['Required for most','Required for most'],
+ 'Clinical Versatility': ['20+ indications, first triple-wavelength dental diode, integrated into digital workflows, no facial aesthetic crossover','20+ indications, dual-wavelength diode, digital workflow integration, no facial aesthetic crossover'],
+ 'Consumable Cost': ['Medium, bundled consumables','Medium, bundled consumables'],
+ 'Pricing Tier': ['Entry-Mid','Entry-Mid'],
+ }
+ },
+ lightscalpel: {
+ attrs: DENTAL_ATTRS,
+ devices: ['LS-1005','LS-2010'],
+ rows: {
+ 'Modality / Wavelength': ['CO₂ 10,600nm, super-pulse, continuous wave and pulsed, all-metal tube','CO₂ 10,600nm, super-pulse, continuous wave and pulsed, all-metal tube'],
+ 'Key Indications': ['Soft tissue surgery, frenectomy, TOTS, periodontics, implantology, sleep dentistry, crown lengthening, pediatric','Soft tissue surgery, frenectomy, TOTS, periodontics, implantology, oral surgery, crown lengthening'],
+ 'Hard Tissue Capability': ['None','None'],
+ 'Anesthesia Requirement': ['Required for most','Required for most'],
+ 'Clinical Versatility': ['Dental and medical soft tissue, entry CO₂, no facial aesthetic crossover','Dental and medical soft tissue, premium CO₂, highest power output, no facial aesthetic crossover'],
+ 'Consumable Cost': ['Low, fiber tips','Low, fiber tips'],
+ 'Pricing Tier': ['Mid','Premium'],
+ }
+ },
+ bienair: {
+ attrs: DENTAL_ATTRS,
+ devices: ['MX2 / MX-i LED Micromotor','iChiropro Implantology System','PrimaCA','NOVA'],
+ rows: {
+ 'Modality / Wavelength': ['Electric micromotor, precision rotary','iPad-controlled digital implantology motor, MX-i LED','Electric contra-angle handpiece','Electric contra-angle handpiece'],
+ 'Key Indications': ['Restorative, endo, oral surgery, multi-specialty','Implantology, guided surgery, immediate loading, up to 8 simultaneous implants','Restorative, endo, surgical','Restorative, endo, multi-specialty'],
+ 'Hard Tissue Capability': ['Rotary cutting only','Rotary implant placement only','Rotary cutting only','Rotary cutting only'],
+ 'Anesthesia Requirement': ['Required, mechanical only','Required, mechanical only','Required, mechanical only','Required, mechanical only'],
+ 'Clinical Versatility': ['Broad rotary multi-specialty, no laser capability, no facial aesthetic crossover','Implantology specific, iPad-controlled digital workflow, no laser capability','Restorative and surgical, no laser capability','Restorative and endo focus, no laser capability'],
+ 'Consumable Cost': ['Medium, handpiece maintenance','Medium, handpiece and irrigation lines','Medium','Medium'],
+ 'Pricing Tier': ['Mid','Premium','Mid','Mid'],
+ }
+ },
+ cartessa: {
+ attrs: AESTH_ATTRS,
+ devices: ['Tetra PRO (CoolPeel®)','Helix','Motus PRO','Everesse','Quadessy','Toro','Prisma','LipoAI','Sknlab'],
+ rows: {
+ 'Modality / Wavelength': ['Fractional CO₂, CoolPeel®','CO₂ + 1570nm hybrid','Alexandrite + Nd:YAG','Monopolar RF','Hybrid RFMN','785nm picosecond Alexandrite','IPL + RF + EMS','Laser lipolysis','Aqua-delivery'],
+ 'Key Indications': ['Resurfacing, CoolPeel®, rejuvenation','Hybrid resurfacing, rejuvenation','Hair removal, pigment, vascular','Skin tightening, lifting','RF microneedling, tightening, acne scars','Tattoo removal, pigmentation, rejuvenation','Skin rejuvenation, toning, body','Body contouring, fat reduction','Skin renewal, hydration'],
+ 'Treatment Categories Covered': ['Skin','Skin','Hair, pigment, vascular','Skin tightening','Skin, scar','Tattoo, pigment','Skin, body','Body','Skin'],
+ 'Downtime / Patient Comfort': ['Low, CoolPeel® minimal','Moderate, hybrid recovery','Low, integrated cooling','Low to none','Moderate','Low, picosecond','Low','Low to moderate','Low'],
+ 'Skin Type Safety': ['I–IV, CO₂ limitation','I–IV, CO₂ limitation','I–VI, dual wavelength','I–VI','I–VI','I–IV, Alexandrite limitation','I–VI','I–VI','I–VI'],
+ 'Consumable Cost': ['Low','Low','Medium','Medium, applicators','Medium, tips','Low','Medium','Medium','Medium'],
+ 'Pricing Tier': ['Mid','Mid','Mid','Mid','Mid','Mid','Mid','Premium','Entry'],
+ 'Target Buyer / Practice Type': ['Med-spa, derm seeking CO₂ entry','Derm, plastics, hybrid resurfacing','Derm, plastics, hair and pigment','Med-spa, tightening focused','Med-spa, RF microneedling buyer','Tattoo removal clinic, med-spa','Med-spa, multi-treatment','Body contouring clinic','Med-spa, skin renewal'],
+ }
+ },
+ cynosure: {
+ attrs: AESTH_ATTRS,
+ devices: ['XERF™','Clarity II','Elite iQ® Pro','Genius','PicoSure® Pro','eCO2 3D','Ultra','SculpSure®'],
+ rows: {
+ 'Modality / Wavelength': ['Multifrequency monopolar RF','755nm Alexandrite, 1064nm Nd:YAG','755nm Alexandrite, 1064nm Nd:YAG','RF microneedling','755nm picosecond, 532nm, 1064nm','Fractional CO₂','1550nm non-ablative fractional','1060nm laser lipolysis'],
+ 'Key Indications': ['Skin tightening, lifting, body','Hair removal, pigmentation, vascular, rejuvenation','Hair removal, pigmentation, vascular','Skin tightening, acne scars, wrinkle reduction','Tattoo removal, pigmentation, acne scars, rejuvenation','Resurfacing, rejuvenation, pigmentation','Non-ablative rejuvenation, texture','Body contouring, fat reduction'],
+ 'Treatment Categories Covered': ['Skin tightening, body','Hair, skin, vascular, pigment','Hair, skin, vascular, pigment','Skin, scar','Tattoo, pigment, skin','Skin resurfacing','Skin','Body'],
+ 'Downtime / Patient Comfort': ['Low to none','Low, integrated cooling','Low, DCD cooling','Moderate','Low, picosecond','Moderate','Low','Low to none'],
+ 'Skin Type Safety': ['I–VI','I–VI, dual wavelength','I–VI, dual wavelength','I–VI','I–VI','I–IV, CO₂ limitation','I–VI','I–VI'],
+ 'Consumable Cost': ['Medium, RF tips','Medium, maintenance','Medium, maintenance','Medium, RF tips','Low','Low','Low','Medium, applicators'],
+ 'Pricing Tier': ['Premium','Mid-Premium','Mid-Premium','Mid','Premium','Mid-Premium','Mid','Mid-Premium'],
+ 'Target Buyer / Practice Type': ['Med-spa, tightening and body focus','Derm, plastics, hair and skin','Derm, plastics, hair and skin','Med-spa, RF microneedling buyer','Derm, plastics, tattoo specialist','Derm, plastics, resurfacing focus','Derm, anti-aging focus','Body contouring clinic, med-spa'],
+ }
+ },
+ btl: {
+ attrs: AESTH_ATTRS,
+ devices: ['EMSCULPT NEO®','EMFACE®','EXION®','EMSELLA®','EMTONE™','EMVITAL®','EXOMIND®'],
+ rows: {
+ 'Modality / Wavelength': ['HIFEM®, synchronized RF','Synchronized RF, HIFEM facial','Fractional RF microneedling, ultrasound','HIFEM electromagnetic','RF, acoustic wave','RF, electromagnetic','Electromagnetic, cognitive stimulation'],
+ 'Key Indications': ['Body contouring, muscle toning, fat reduction','Facial lifting, toning, wrinkle reduction','Skin tightening, texture, rejuvenation','Pelvic floor, incontinence, sexual wellness','Cellulite, skin tightening, body','Muscle restoration, wellness','Mental wellness, cognitive enhancement'],
+ 'Treatment Categories Covered': ['Body, muscle','Face, muscle','Skin','Pelvic floor','Body, cellulite','Wellness, muscle','Wellness, cognitive'],
+ 'Downtime / Patient Comfort': ['None','None','Low to moderate','None, seated','None','None','None'],
+ 'Skin Type Safety': ['I–VI','I–VI','I–VI','I–VI','I–VI','I–VI','N/A'],
+ 'Consumable Cost': ['High, cycle cards and applicators','High, cycle cards','Medium, RF tips','High, cycle cards','Medium','Medium','Medium'],
+ 'Pricing Tier': ['Premium','Premium','Mid-Premium','Mid','Mid','Mid','Mid'],
+ 'Target Buyer / Practice Type': ['High-volume body contouring practice, med-spa','Med-spa, facial rejuvenation focus','Med-spa, skin tightening focus','Women\'s wellness, med-spa','Body-focused med-spa','Wellness clinic, med-spa','Wellness clinic, mental health adjacent practice'],
+ }
+ },
+ sofwave: {
+ attrs: AESTH_ATTRS,
+ devices: ['Sofwave System (SUPERB™)','PureImpact VIP'],
+ rows: {
+ 'Modality / Wavelength': ['SUPERB™ ultrasound mid-dermal','Plyometric muscle activation'],
+ 'Key Indications': ['Skin tightening, wrinkle reduction, brow and neck lifting, acne scars, cellulite, upper arm laxity','Muscle toning, body contouring'],
+ 'Treatment Categories Covered': ['Skin tightening, lifting','Body, muscle toning'],
+ 'Downtime / Patient Comfort': ['Low, minimal downtime','None'],
+ 'Skin Type Safety': ['I–VI','I–VI'],
+ 'Consumable Cost': ['Medium, consumable per treatment','Medium, consumable per treatment'],
+ 'Pricing Tier': ['Premium','Mid-Premium'],
+ 'Target Buyer / Practice Type': ['Derm, plastics, high-end non-invasive lifting focus','Body toning focused practice, GLP-1 complementary clinic'],
+ }
+ },
+ candela: {
+ attrs: AESTH_ATTRS,
+ devices: ['Gentle Pro™ Series','PicoWay®','Nordlys®','Matrix™','Vbeam®','Glacē™'],
+ rows: {
+ 'Modality / Wavelength': ['755nm Alexandrite, 1064nm Nd:YAG','1064nm, 532nm, 785nm picosecond','IPL, Nd:YAG, fractional','RF microneedling','Pulsed dye laser 595nm','Hydrodermabrasion'],
+ 'Key Indications': ['Hair removal, pigmentation, vascular, skin rejuvenation','Multi-color tattoo removal, pigmentation, acne scars, rejuvenation','Hair removal, vascular, skin rejuvenation, acne','Skin tightening, acne scars, wrinkle reduction','Vascular lesions, rosacea, port wine stains','Skin rejuvenation, hydration, cleansing'],
+ 'Treatment Categories Covered': ['Hair, skin, vascular, pigment','Tattoo, pigment, skin','Hair, skin, vascular','Skin, scar','Vascular only','Skin only'],
+ 'Downtime / Patient Comfort': ['Low, DCD cooling','Low, picosecond','Low','Moderate','Low to moderate','None'],
+ 'Skin Type Safety': ['I–VI, dual wavelength','I–VI, multi-wavelength','I–IV, IPL limitation','I–VI','I–IV, PDL limitation','I–VI'],
+ 'Consumable Cost': ['Medium, maintenance','Low','Medium, filters','Medium, RF tips','Low','Medium'],
+ 'Pricing Tier': ['Mid-Premium','Premium','Mid','Mid','Mid','Entry-Mid'],
+ 'Target Buyer / Practice Type': ['Derm, plastics, hair and skin focus','Derm, plastics, tattoo specialist','Multi-service derm, med-spa','Med-spa, RF microneedling buyer','Vascular specialist, derm','Med-spa, skin renewal'],
+ }
+ },
+ lumenis: {
+ attrs: AESTH_ATTRS,
+ devices: ['Stellar M22™','SPLENDOR X™','ULTRApulse Alpha','triLift™','Legend Pro+','FoLix™'],
+ rows: {
+ 'Modality / Wavelength': ['IPL XPL™, Nd:YAG, 1570nm ResurFX, optional modules','755nm Alexandrite, 1064nm Nd:YAG, BLEND X®','Fractional CO₂, UltraPulse','DMR facial stimulation, RF','RF, ultrasound body contouring','Laser hair restoration'],
+ 'Key Indications': ['Hair removal, skin rejuvenation, vascular, pigmentation, acne, resurfacing','Hair removal, pigmentation, vascular, skin rejuvenation','Deep resurfacing, scar revision, pigmentation, rejuvenation','Facial lifting, muscle stimulation, toning','Body contouring, tightening, cellulite','Hair loss, scalp treatment'],
+ 'Treatment Categories Covered': ['Hair, skin, vascular, pigment, resurfacing','Hair, skin, vascular, pigment','Skin resurfacing only','Face, muscle','Body, tightening','Hair restoration'],
+ 'Downtime / Patient Comfort': ['Low to moderate, depends on handpiece','Low, integrated cooling','Moderate to high','Low to none','Low to none','Minimal'],
+ 'Skin Type Safety': ['I–VI depending on handpiece','I–VI, dual wavelength','I–IV, CO₂ limitation','I–VI','I–VI','I–VI'],
+ 'Consumable Cost': ['Medium, IPL filters and handpieces','Low','Low','Medium','Medium','Medium'],
+ 'Pricing Tier': ['Premium','Premium','Premium','Mid-Premium','Mid-Premium','Mid'],
+ 'Target Buyer / Practice Type': ['Multi-service derm, med-spa, IPL-led practice','Derm, plastics, hair and pigment focus','Derm, plastics, deep resurfacing specialist','Med-spa, facial toning focus','Body-focused practice, med-spa','Hair restoration clinic, derm'],
+ }
+ },
+ jeisys: {
+ attrs: AESTH_ATTRS,
+ devices: ['Potenza®','DENSITY','Edge ONE'],
+ rows: {
+ 'Modality / Wavelength': ['RF microneedling mono and bipolar, 1MHz + 2MHz','Dual-mode monopolar + bipolar RF','Fractional CO₂'],
+ 'Key Indications': ['Skin tightening, collagen remodeling, acne scars, wrinkle reduction, topical infusion','Collagen building, skin tightening, lifting','Resurfacing, rejuvenation, pigmentation, acne scars'],
+ 'Treatment Categories Covered': ['Skin, scar','Skin tightening','Skin resurfacing'],
+ 'Downtime / Patient Comfort': ['Moderate','Low to moderate','Moderate'],
+ 'Skin Type Safety': ['I–VI','I–VI','I–IV, CO₂ limitation'],
+ 'Consumable Cost': ['Medium, RF tips','Medium','Low'],
+ 'Pricing Tier': ['Mid','Mid','Mid'],
+ 'Target Buyer / Practice Type': ['Med-spa, RF microneedling entry buyer','Med-spa, tightening focus','Med-spa, derm seeking CO₂ resurfacing entry'],
+ }
+ },
+ aerolase: {
+ attrs: AESTH_ATTRS,
+ devices: ['Neo®','Era Elite®','Exci308'],
+ rows: {
+ 'Modality / Wavelength': ['1064nm Nd:YAG 650-microsecond pulse','2940nm Er:YAG 300-microsecond pulse','308nm excimer'],
+ 'Key Indications': ['Acne, rosacea, pigmentation, vascular, hair removal, rejuvenation, PFB','Skin resurfacing, pigmented lesions, scar revision, rejuvenation','Psoriasis, vitiligo, eczema, autoimmune skin conditions'],
+ 'Treatment Categories Covered': ['Skin, hair, vascular, pigment','Skin resurfacing, pigment, scar','Medical dermatology only'],
+ 'Downtime / Patient Comfort': ['Minimal, low thermal damage','Low, minimal thermal','Minimal'],
+ 'Skin Type Safety': ['I–VI, 1064nm inclusive','I–VI','I–VI'],
+ 'Consumable Cost': ['Low, no consumables','Low, no consumables','Low, no consumables'],
+ 'Pricing Tier': ['Mid','Mid','Mid'],
+ 'Target Buyer / Practice Type': ['Diverse market derm, med-spa, broad indication coverage','Derm, resurfacing and pigment focus','Medical dermatologist, phototherapy specialist'],
+ }
+ },
+ amp: {
+ attrs: AESTH_ATTRS,
+ devices: ['NOUVADerm™','Scarlet Pro','Agnes RF','AQUAFIRM','ExsAlpha Pro','PLADUOPRO','PLASMAGE®'],
+ rows: {
+ 'Modality / Wavelength': ['RF microneedling','RF microneedling','Focused RF, micro-insulated needle','Hydrodermabrasion, aqua-delivery','RF, multi-application','Plasma technology','Plasma technology'],
+ 'Key Indications': ['Skin tightening, acne scars, rejuvenation','Skin tightening, collagen building, acne scars','Targeted fat reduction, skin tightening, acne','Skin hydration, cleansing, renewal','Skin tightening, rejuvenation','Vascular, pigmentation, skin tightening','Vascular, pigmentation, skin tightening, lesion removal'],
+ 'Treatment Categories Covered': ['Skin, scar','Skin, scar','Skin, targeted fat','Skin renewal','Skin','Skin, vascular, pigment','Skin, vascular, pigment, lesions'],
+ 'Downtime / Patient Comfort': ['Moderate','Moderate','Low to moderate','None','Low','Low','Low'],
+ 'Skin Type Safety': ['I–VI','I–VI','I–VI','I–VI','I–VI','I–VI','I–VI'],
+ 'Consumable Cost': ['Medium, tips','Medium, tips','Medium','Medium','Medium','Medium','Medium'],
+ 'Pricing Tier': ['Mid','Mid','Mid','Entry-Mid','Mid','Mid','Mid'],
+ 'Target Buyer / Practice Type': ['Med-spa, RF microneedling buyer','Med-spa, collagen building focus','Med-spa, targeted tightening','Med-spa, skin renewal','Med-spa, multi-treatment','Med-spa, vascular and pigment','Med-spa, vascular and pigment'],
+ }
+ },
+ cutera: {
+ attrs: AESTH_ATTRS,
+ devices: ['AviClear®','Secret™ PRO','Secret™ DUO','excel® V+','truSculpt®','truFlex™','xeo®+','enlighten®'],
+ rows: {
+ 'Modality / Wavelength': ['1726nm acne laser','Fractional CO₂, RF microneedling','RF microneedling','532nm, 1064nm Nd:YAG','Monopolar RF','EMS','IPL, Nd:YAG, fractional multi-platform','Picosecond + nanosecond Nd:YAG, 1064nm + 532nm'],
+ 'Key Indications': ['All acne severities, long-term treatment','Resurfacing, skin tightening, acne scars','Skin tightening, acne scars','Vascular, pigmentation, skin rejuvenation','Body contouring, fat reduction','Muscle toning, body sculpting','Hair removal, vascular, resurfacing, pigmentation','Tattoo removal, pigmentation, skin rejuvenation'],
+ 'Treatment Categories Covered': ['Acne only','Skin resurfacing, tightening','Skin, scar','Skin, vascular, pigment','Body','Body, muscle','Hair, skin, vascular, pigment','Tattoo, pigment, skin'],
+ 'Downtime / Patient Comfort': ['Minimal','Moderate','Moderate','Low','None','None','Low to moderate','Low'],
+ 'Skin Type Safety': ['I–VI','I–V, RF safer','I–VI','I–VI, dual wavelength','I–VI','I–VI','I–IV, IPL limitation','I–VI'],
+ 'Consumable Cost': ['Medium','Medium, RF tips','Medium, RF tips','Low','Medium, applicators','Medium, applicators','Medium','Low'],
+ 'Pricing Tier': ['Premium','Mid-Premium','Mid','Mid','Mid','Mid','Mid','Mid-Premium'],
+ 'Target Buyer / Practice Type': ['Acne specialist, derm, GP with high acne patient volume','Derm, plastics, resurfacing and tightening','Med-spa, RF microneedling buyer','Vascular specialist, derm','Body contouring practice','Body-focused med-spa','Multi-service aesthetic practice','Derm, plastics, tattoo and pigment specialist'],
+ }
+ },
+ sciton: {
+ attrs: AESTH_ATTRS,
+ devices: ['JOULE®','mJOULE™','OMNI™','BBL® HEROic™','HALO® TRIBRID™','MOXI®'],
+ rows: {
+ 'Modality / Wavelength': ['Er:YAG, Nd:YAG, BBL, modular','Er:YAG, Nd:YAG, modular entry','Nd:YAG, diode hair removal platform','Broadband light BBL','Hybrid fractional 1470nm, 2940nm','Non-ablative 1927nm'],
+ 'Key Indications': ['Resurfacing, BBL rejuvenation, hair, vascular, tightening','Resurfacing, rejuvenation, hair, vascular','Hair removal, skin rejuvenation','Skin rejuvenation, pigmentation, vascular, acne','Hybrid fractional resurfacing, rejuvenation, pigmentation, scar','Non-ablative rejuvenation, tone, texture'],
+ 'Treatment Categories Covered': ['Skin, hair, vascular, BBL','Skin, hair, vascular','Hair, skin','Skin, vascular, pigment','Skin resurfacing, pigment','Skin'],
+ 'Downtime / Patient Comfort': ['Low to moderate, depends on module','Low to moderate','Low','Low, BBL comfort','Moderate, hybrid recovery','Low, minimal downtime'],
+ 'Skin Type Safety': ['I–VI depending on module','I–VI depending on module','I–VI','I–IV, BBL limitation','I–IV, CO₂ limitation','I–VI'],
+ 'Consumable Cost': ['Low','Low','Low','Low','Low','Low'],
+ 'Pricing Tier': ['Premium','Mid-Premium','Mid','Mid-Premium','Premium','Mid'],
+ 'Target Buyer / Practice Type': ['Core derm, plastics, clinical benchmark buyers','Derm, plastics, mid-tier entry','High-volume hair removal, med-spa','Derm, plastics, BBL rejuvenation focus','Core derm, plastics, resurfacing specialist','Med-spa, anti-aging entry'],
+ }
+ },
+ inmode: {
+ attrs: AESTH_ATTRS,
+ devices: ['Morpheus8','Ignite','RF Optima','sMAX','EvolveX','EmpowerRF','Luxora','ApexRF','Define'],
+ rows: {
+ 'Modality / Wavelength': ['RF microneedling bipolar fractionated','RF microneedling, advanced handpieces','IPL, 755nm, 810nm, 1064nm, RF','Hands-free bipolar RF, EMS','Bipolar RF, EMS, multi-application GYN','Diode hair removal','RF microneedling','Body contouring, RF lipolysis','RF body contouring'],
+ 'Key Indications': ['Skin tightening, acne scars, wrinkle reduction, fat remodeling','Skin tightening, acne scars, rejuvenation','Hair removal, pigmentation, skin rejuvenation','Body contouring, tightening, muscle toning','Incontinence, pelvic floor, sexual wellness, vaginal tightening','Hair removal, skin rejuvenation','Skin tightening, acne scars','Body contouring, fat reduction, skin tightening','Body contouring, fat reduction'],
+ 'Treatment Categories Covered': ['Skin, scar, fat remodeling','Skin, scar','Hair, skin, pigment','Body, muscle','GYN, pelvic floor','Hair, skin','Skin, scar','Body, fat','Body'],
+ 'Downtime / Patient Comfort': ['Moderate','Moderate','Low','None','None','Low','Moderate','Low to moderate','Low to none'],
+ 'Skin Type Safety': ['I–VI','I–VI','I–VI, dual wavelength','I–VI','I–VI','I–VI','I–VI','I–VI','I–VI'],
+ 'Consumable Cost': ['High, RF tips','High, RF tips','Medium, maintenance','High, applicators','High, applicators and cycle cards','Low','High, RF tips','Medium','Medium'],
+ 'Pricing Tier': ['Mid-Premium','Mid-Premium','Mid-Premium','Mid-Premium','Mid-Premium','Mid','Mid','Mid-Premium','Mid'],
+ 'Target Buyer / Practice Type': ['Med-spa, hybrid clinic, RF microneedling buyer','Med-spa, clinical upgrade from Morpheus8','Derm, plastics, multi-modality hair and skin','Body-focused med-spa, hybrid clinic','Women\'s wellness clinic, med-spa GYN','High-volume hair removal, med-spa','Med-spa, RF microneedling buyer','Body contouring clinic, med-spa','Body contouring clinic'],
+ }
+ },
+ alma: {
+ attrs: AESTH_ATTRS,
+ devices: ['Soprano Titanium','Alma Harmony','Alma Hybrid','Opus','Accent Prime','Alma TED','BeautiFill'],
+ rows: {
+ 'Modality / Wavelength': ['Diode 810nm, 940nm, 1060nm','Multi-platform: diode, CO₂, IPL, RF, various','CO₂ + 1570nm hybrid','RF microneedling, plasma RF','RF, ultrasound body contouring','Acoustic, low-level laser, air pressure','Laser lipolysis, fat transfer'],
+ 'Key Indications': ['Hair removal, skin rejuvenation','Hair, skin, vascular, pigment, tightening, body, multiple','Hybrid resurfacing, rejuvenation, pigmentation','Skin tightening, acne scars, plasma lifting','Body contouring, tightening, cellulite','Hair loss, scalp treatment','Body contouring, fat reduction and transfer'],
+ 'Treatment Categories Covered': ['Hair, skin','Hair, skin, vascular, pigment, body, multiple','Skin resurfacing, pigment','Skin, scar','Body, tightening','Hair restoration','Body'],
+ 'Downtime / Patient Comfort': ['Minimal, in-motion','Low to moderate, depends on module','Moderate, hybrid recovery','Moderate','Low to none','Minimal','Low to moderate'],
+ 'Skin Type Safety': ['I–VI','I–VI depending on module','I–IV, CO₂ limitation','I–VI','I–VI','I–VI','I–VI'],
+ 'Consumable Cost': ['Medium, tips and maintenance','Medium, varies by module','Low','Medium, plasma RF tips','Medium','Medium','Medium'],
+ 'Pricing Tier': ['Mid','Premium','Mid-Premium','Mid','Mid-Premium','Mid','Premium'],
+ 'Target Buyer / Practice Type': ['High-volume hair removal clinic, med-spa','Multi-specialty clinic, high-volume med-spa','Derm, plastics, hybrid resurfacing','Med-spa, plasma and RF microneedling buyer','Body-focused practice, med-spa','Hair restoration clinic, derm','Body contouring specialist, surgical adjunct'],
+ }
+ },
+ solta: {
+ attrs: AESTH_ATTRS,
+ devices: ['Thermage® FLX','Fraxel FTX®','Clear + Brilliant®','VASERlipo®'],
+ rows: {
+ 'Modality / Wavelength': ['Monopolar RF','Fractional 1550nm, 1927nm','Gentle fractional 1440nm, 1927nm','Ultrasound-assisted liposuction'],
+ 'Key Indications': ['Skin tightening, lifting, wrinkle reduction','Resurfacing, scar revision, pigmentation, rejuvenation','Prejuvenation, tone and texture, gentle resurfacing','Body contouring, fat removal, skin tightening'],
+ 'Treatment Categories Covered': ['Skin tightening','Skin resurfacing','Skin, preventive','Body, surgical'],
+ 'Downtime / Patient Comfort': ['Low to none','Moderate','Low, minimal','Surgical recovery'],
+ 'Skin Type Safety': ['I–VI','I–VI','I–VI','I–VI'],
+ 'Consumable Cost': ['High, Thermage tips per treatment','Low','Low','Surgical consumables'],
+ 'Pricing Tier': ['Premium','Mid-Premium','Mid','Premium'],
+ 'Target Buyer / Practice Type': ['Premium clinic, derm, plastics, tightening-focused','Derm, plastics, resurfacing specialist','Med-spa, entry-level resurfacing, preventive aesthetics','Plastic surgeon, body contouring specialist'],
+ }
+ },
+};
+// ─── FOTONA BENCHMARK DATA ───────────────────
+const DENTAL_ATTRS_COMP = DENTAL_ATTRS;
+const COMP_DATA = {
+ 'lw-ste': {
+ fotonaWins: ['Er:YAG hard tissue — cavity prep without anesthesia', 'SWEEPS® endodontic irrigation', 'True hard tissue capability no diode can match', 'No consumables — zero recurring costs', 'Soft and hard tissue in one device'],
+        fotonaGaps: ['Single Er:YAG only — no Nd:YAG wavelength at this tier', 'Higher price point vs diode-only competitors in this set', 'Greater training complexity vs simple diode systems'],
+ competitors: ['Biolase Epic X','DenMat SOL Desktop','AMD Picasso+','Ultradent Gemini EVO'],
+ rows: {
+ 'Modality / Wavelength': ['Er:YAG 2940nm', 'Diode 940nm', 'Diode 810nm', 'Diode 810–980nm', 'Dual diode 810nm + 980nm'],
+ 'Key Indications': ['Soft tissue surgery, perio, hygiene, endodontics, restorative cavity prep, hard tissue prep', 'Soft tissue surgery, whitening, hygiene', 'Soft tissue surgery, hygiene, perio adjunct', 'Soft tissue surgery, hygiene, hemostasis, pain therapy', 'Soft tissue surgery, hygiene, frenectomy, PBM pain therapy'],
+ 'Proprietary Protocols': ['SWEEPS® endodontic irrigation', 'None', 'None', 'None', 'No proprietary protocols'],
+ 'Hard Tissue Capability': ['True hard tissue, cavity prep, restorative','None','None','None','None'],
+ 'Anesthesia Requirement': ['Often anesthesia-free','Required for most','Required for most','Required for most','Required for most'],
+ 'Clinical Versatility': ['Soft and hard tissue, multi-discipline, no facial aesthetic crossover','Soft tissue only, no hard tissue, no facial aesthetic crossover','Soft tissue only, no hard tissue, no facial aesthetic crossover','Soft tissue only, no hard tissue, no facial aesthetic crossover','Soft tissue and PBM, no hard tissue, no facial aesthetic crossover'],
+ 'Consumable Cost': ['Low, minimal recurring','Medium, tips and accessories','Low, tips','Low','Low, tips only'],
+ 'Pricing Tier': ['Foundation','Entry','Entry','Entry','Entry'],
+ }
+, protocols:'SWEEPS® endodontic irrigation' },
+ 'skypulse': {
+ fotonaWins: ['SWEEPS® & R-SWEEPS® — photoacoustic endo irrigation', 'Compact portable Er:YAG purpose-built for endo', 'Often anesthesia-free canal treatment', 'No consumables', 'Hard tissue capable unlike Nd:YAG-only systems'],
+        fotonaGaps: ['Endo-focused only — narrower indication range vs all-tissue competitors', 'Convergent Solea leads on anesthesia-free hard tissue prep', 'PerioLase leads on FDA-cleared LANAP® perio regeneration protocol'],
+ competitors: ['Biolase Waterlase iPlus','PerioLase MVP-7','Convergent Dental Solea','DEKA SmartPerio Nd:YAG'],
+ rows: {
+ 'Modality / Wavelength': ['Er:YAG 2940nm', 'Er,Cr:YSGG 2780nm + Diode', 'Nd:YAG 1064nm', 'CO₂ 9.3μm', 'Nd:YAG 1064nm'],
+ 'Key Indications': ['Endo irrigation, canal debridement, disinfection, canal cleaning', 'All-tissue dental, endo, perio, restorative, hygiene', 'Periodontal disease, peri-implantitis, implant integration', 'Cavity prep, all-tissue, perio, hygiene, pediatric', 'Perio, endo adjunct, soft tissue'],
+ 'Proprietary Protocols': ['SWEEPS®, R-SWEEPS® photoacoustic endo irrigation', 'None', 'LANAP®, LAPIP™, BLAST™', 'Perioguide™ suture-free perio therapy', 'None'],
+ 'Hard Tissue Capability': ['Er:YAG hard tissue capable','Full Er,Cr:YSGG','None','All-tissue CO₂','None'],
+ 'Anesthesia Requirement': ['Often anesthesia-free','Reduced for soft tissue','Reduced, LANAP often performed without traditional anesthesia','Anesthesia-free','Required for most'],
+ 'Clinical Versatility': ['Endo-focused, compact portable, no facial aesthetic crossover','Full all-tissue dental, no facial aesthetic crossover','Perio and implant only, no facial aesthetic crossover','All-tissue GP focus, no facial aesthetic crossover','Perio and endo adjunct only, no facial aesthetic crossover'],
+ 'Consumable Cost': ['Low, minimal recurring','Medium, tips and fibers','Low, fiber tips','Low, minimal','Low'],
+ 'Pricing Tier': ['Foundation','Mid','Mid','Premium','Mid'],
+ }
+, protocols:'SWEEPS®, R-SWEEPS® photoacoustic endo irrigation' },
+ 'lw-ii': {
+ fotonaWins: ['Dual Er:YAG + Nd:YAG — only true multi-specialty platform', 'NightLase® sleep apnea protocol — exclusive to Fotona', 'Facial aesthetic crossover no dental competitor offers', 'SWEEPS® photoacoustic endo irrigation', 'No consumables across all procedures'],
+        fotonaGaps: ['Higher price point vs CO₂ and diode competitors in this set', 'LightScalpel leads on TOTS and frenectomy specialist reputation', 'Convergent leads on anesthesia-free patient experience positioning', 'Greater training complexity vs single-modality competitors'],
+ competitors: ['Biolase Waterlase MDX','Convergent Dental Solea','DEKA SmartXide Ultraspeed2','Dentsply SiroLaser Blue','LightScalpel LS-1005'],
+ rows: {
+ 'Modality / Wavelength': ['Er:YAG 2940nm + Nd:YAG 1064nm', 'Er,Cr:YSGG 2780nm + Diode', 'CO₂ 9.3μm', 'CO₂ 10,600nm RF-excited', 'Triple diode 445nm + 970nm + 660nm', 'CO₂ 10,600nm'],
+ 'Key Indications': ['Hard tissue, perio, endo, soft tissue, implant, oral surgery, PBM, facial aesthetics', 'All-tissue dental, endo, perio, restorative, hygiene, whitening', 'All-tissue, cavity prep, perio, hygiene, pediatric, TOTS', 'Soft tissue surgery, perio, endo adjunct, oral surgery, implantology', 'Soft tissue surgery, perio, endo adjunct, implantology, hygiene, PBM', 'Soft tissue surgery, frenectomy, TOTS, perio, implant adjunct'],
+ 'Proprietary Protocols': ['SWEEPS®, R-SWEEPS®, NightLase®, TwinLight® Perio, SMOOTH®', 'None', 'Perioguide™ suture-free perio therapy', 'None', 'None', 'None'],
+ 'Hard Tissue Capability': ['Full Er:YAG, enamel, dentin, caries removal','Full Er,Cr:YSGG','All-tissue CO₂','CO₂ soft tissue only','None','None'],
+ 'Anesthesia Requirement': ['Often anesthesia-free for cavity prep and most soft tissue','Reduced for soft tissue','Anesthesia-free','Required for most','Required for most','Required for most'],
+ 'Clinical Versatility': ['Full dual-wavelength multi-specialty dental and facial aesthetic crossover','All-tissue dental only, no facial aesthetic crossover','All-tissue GP and hygiene focus, no facial aesthetic crossover','Dental and surgical soft tissue only, no facial aesthetic crossover','Digital ecosystem integration, no facial aesthetic crossover','Dental and medical soft tissue only, no facial aesthetic crossover'],
+ 'Consumable Cost': ['Low, no consumables','Medium, tips and fibers','Low, minimal','Low, minimal','Medium, bundled consumables','Low, fiber tips'],
+ 'Pricing Tier': ['Advanced','Mid','Premium','Mid','Entry-Mid','Mid'],
+ }
+, protocols:'SWEEPS®, R-SWEEPS®, NightLase®, TwinLight® Perio, SMOOTH®' },
+ 'lw-max': {
+ fotonaWins: ['Fotona4D® non-surgical facelift — exclusive protocol', 'LipLase® non-injectable lip enhancement', 'SmoothLase® non-ablative facial rejuvenation', 'NightLase® sleep apnea — proprietary intraoral protocol', 'Full dental + full aesthetic crossover in one device', 'No consumables'],
+        fotonaGaps: ['Tattoo removal requires separate StarWalker upgrade', 'Bien-Air leads on digital guided implantology workflow integration', 'Greater training complexity vs single-modality competitors', 'Higher price point vs competitors in this set'],
+ competitors: ['Biolase Waterlase iPlus Premier','Convergent Solea + Perioguide','LightScalpel LS-2010','Bien-Air iChiropro'],
+ rows: {
+ 'Modality / Wavelength': ['Er:YAG 2940nm + Nd:YAG 1064nm', 'Er,Cr:YSGG 2780nm + Diode', 'CO₂ 9.3μm', 'CO₂ 10,600nm super-pulse', 'Electric micromotor — no laser'],
+ 'Key Indications': ['Full dental — endo, perio, implant, oral surgery, restorative + Facial aesthetics — skin resurfacing, vascular, scar revision, GYN rejuvenation', 'All-tissue dental, endo, perio, implant, hygiene, whitening', 'All-tissue dental, cavity prep, perio, hygiene + Perioguide™ suture-free perio therapy', 'Soft tissue surgery, frenectomy, TOTS, perio, implant, crown lengthening', 'Implantology, oral surgery, restorative, guided surgery'],
+ 'Proprietary Protocols': ['Fotona4D®, NightLase®, LipLase®, SmoothLase®, SWEEPS®, SMOOTH®, FRAC3®, PIANO®', 'None', 'Perioguide™ suture-free perio therapy', 'None', 'None — no laser protocols'],
+ 'Hard Tissue Capability': ['Full Er:YAG, Nd:YAG','Full Er,Cr:YSGG','All-tissue CO₂','CO₂ soft tissue only','None, rotary only'],
+ 'Anesthesia Requirement': ['Often anesthesia-free','Reduced for soft tissue','Anesthesia-free','Required for most','N/A, mechanical only'],
+ 'Clinical Versatility': ['Full multi-specialty dental and aesthetic crossover, dual-wavelength platform','All-tissue dental only, no facial aesthetic crossover','All-tissue plus perio therapy, single platform, no facial aesthetic crossover','Dental and medical soft tissue only, no facial aesthetic crossover','Implantology and restorative only, no laser capability'],
+ 'Consumable Cost': ['Low, no consumables','Medium, tips and fibers','Low, minimal','Low, fiber tips','Medium, handpiece maintenance'],
+ 'Pricing Tier': ['Elite','Premium','Premium','Premium','Premium'],
+ }
+, protocols:'Fotona4D®, NightLase®, LipLase®, SmoothLase®, SWEEPS®, SMOOTH®, FRAC3®, PIANO®' },
+ 'xs-dyn': {
+ fotonaGaps: ['No IPL capability — Alma Harmony handles high-volume photofacials more efficiently', 'No pigment or tattoo removal without additional device', 'No hair removal capability at this tier', 'Narrower indication range vs multi-modality competitors'],
+        attrs: AESTH_ATTRS,
+ competitors: ['Cartessa Tetra PRO','Cutera xeo®+','Alma Harmony'],
+ rows: {
+ 'Modality / Wavelength': ['Er:YAG 2940nm', 'Fractional CO₂', 'IPL + Nd:YAG + Fractional', 'Diode + CO₂ + IPL + RF'],
+ 'Key Indications': ['Skin resurfacing, soft tissue surgery, GYN rejuvenation', 'Fractional skin resurfacing, skin rejuvenation', 'Hair removal, vascular, resurfacing, pigmentation', 'Hair removal, skin tightening, resurfacing, pigmentation, body contouring'],
+ 'Proprietary Protocols': ['SMOOTH® non-ablative GYN rejuvenation, Intimalase®, VSP resurfacing', 'CoolPeel® superficial peel', 'None', 'None'],
+ 'Treatment Categories Covered': ['Skin, GYN','Skin only','Skin, hair, vascular','Skin, hair, body, vascular'],
+ 'Downtime / Patient Comfort': ['Low to none, often anesthesia-free','Low, CoolPeel® minimal downtime','Low, light-based treatments','Low to moderate, depends on module'],
+ 'Skin Type Safety': ['All Fitzpatrick types I–VI','I–IV, CO₂ limitation on darker types','I–IV, IPL limitation on darker types','I–VI depending on module'],
+ 'Consumable Cost': ['Low, no consumables','Low','Medium, tips and applicators','Medium, varies by module'],
+ 'Pricing Tier': ['Foundation','Entry','Entry-Mid','Mid'],
+ 'Target Buyer / Practice Type': ['Dermatology, GYN, resurfacing-focused aesthetic practice','Med-spa, dermatology seeking CO₂ resurfacing entry','Multi-service aesthetic practice, med-spa','High-volume med-spa, multi-specialty clinic'],
+ }
+, protocols:'SMOOTH® non-ablative GYN rejuvenation, Intimalase®, VSP resurfacing' },
+ 'xp-dyn': {
+ fotonaGaps: ['No Er:YAG resurfacing at this tier — single Nd:YAG only', 'Candela Gentle Pro leads on dual-wavelength Alexandrite + Nd:YAG hair removal', 'No pigment or tattoo removal without StarWalker upgrade', 'Narrower indication range vs dual-wavelength competitors'],
+        attrs: AESTH_ATTRS,
+ competitors: ['Cynosure Clarity II','Candela Gentle Pro™','Alma Soprano Titanium'],
+ rows: {
+ 'Modality / Wavelength': ['Nd:YAG 1064nm', 'Alexandrite 755nm + Nd:YAG 1064nm', 'Alexandrite 755nm + Nd:YAG 1064nm', 'Diode 810nm + 940nm + 1060nm'],
+ 'Key Indications': ['Hair removal, vascular lesions, warts, wrinkle reduction, acne', 'Hair removal, skin rejuvenation, pigmentation, vascular', 'Hair removal, pigmentation, vascular, skin rejuvenation', 'Hair removal, skin rejuvenation'],
+ 'Proprietary Protocols': ['None at this tier — single Nd:YAG platform', 'None', 'None', 'SmoothSkin® in-motion hair removal technology'],
+ 'Treatment Categories Covered': ['Skin, hair, vascular','Hair, skin, vascular, pigment','Hair, skin, vascular, pigment','Hair, skin only'],
+ 'Downtime / Patient Comfort': ['Low, often anesthesia-free','Low, integrated cooling','Low, DCD cooling system','Minimal, in-motion technology'],
+ 'Skin Type Safety': ['All Fitzpatrick types I–VI','I–VI, dual wavelength','I–VI, dual wavelength','I–VI, diode advantage'],
+ 'Consumable Cost': ['Low, no consumables','Medium, maintenance','Medium, maintenance','Medium, tips and maintenance'],
+ 'Pricing Tier': ['Foundation','Mid','Mid','Mid'],
+ 'Target Buyer / Practice Type': ['TBD — confirm internally','Dermatology, plastics, med-spa seeking dual-wavelength hair','Dermatology, plastics, hair and pigment focus','High-volume hair removal clinic, med-spa'],
+ }
+, protocols:'None at this tier — single Nd:YAG platform' },
+ 'tw-intima': {
+ fotonaGaps: ['InMode EmpowerRF leads on RF-based pelvic floor and incontinence volume throughput', 'BTL EMSELLA leads on seated hands-free pelvic floor treatment positioning', 'No muscle stimulation or body contouring capability', 'GYN-focused positioning limits cross-specialty appeal vs full aesthetic platforms'],
+        attrs: AESTH_ATTRS,
+ competitors: ['InMode EmpowerRF','BTL EMSELLA','Sciton JOULE (GYN)'],
+ rows: {
+ 'Modality / Wavelength': ['Er:YAG 2940nm + Nd:YAG 1064nm', 'Bipolar RF + EMS', 'HIFEM electromagnetic', 'Er:YAG + BBL'],
+ 'Key Indications': ['Skin resurfacing, scar revision, skin tightening, GYN rejuvenation, vascular, pain management, PBM', 'Stress urinary incontinence, pelvic floor, sexual wellness, vaginal tightening', 'Pelvic floor strengthening, incontinence, sexual wellness', 'GYN rejuvenation, skin resurfacing, vascular treatments'],
+ 'Proprietary Protocols': ['Intimalase® non-ablative vaginal rejuvenation, Incontilase®, SMOOTH®, PIANO®, VERSA®', 'None — RF-based only', 'None — electromagnetic only', 'None named'],
+ 'Treatment Categories Covered': ['Skin, GYN, vascular, therapy (pain, PBM)','GYN non-invasive only','Pelvic floor only','GYN, aesthetic crossover'],
+ 'Downtime / Patient Comfort': ['Minimal to none, often anesthesia-free, high patient comfort','None','None, seated treatment','Topical recommended, low downtime'],
+ 'Skin Type Safety': ['All Fitzpatrick types I–VI','All tissue types','All tissue types','All tissue types'],
+ 'Consumable Cost': ['Low, no consumables','High, applicators and cycle cards','High, cycle cards per treatment','Low'],
+ 'Pricing Tier': ['Advanced','Mid-Premium','Mid','Premium'],
+ 'Target Buyer / Practice Type': ['Dermatology, gynecology-focused practice, aesthetic clinics expanding into functional treatments','Women\'s wellness clinic, med-spa GYN','Women\'s wellness, med-spa pelvic floor focus','Full-service dermatology, GYN practice'],
+ }
+, protocols:'Intimalase®, Incontilase®, SMOOTH®, PIANO®, VERSA®' },
+ 'tw-4d': {
+ fotonaGaps: ['Sciton HALO® leads on hybrid fractional resurfacing with published clinical data', 'No broadband light or IPL capability', 'No hair removal without additional device', 'Lumenis ULTRApulse leads on deep ablative resurfacing and scar revision'],
+        attrs: AESTH_ATTRS,
+ competitors: ['Sciton HALO® TRIBRID','Cutera Secret™ PRO','Lumenis ULTRApulse Alpha'],
+ rows: {
+ 'Modality / Wavelength': ['Er:YAG 2940nm + Nd:YAG 1064nm', 'Hybrid fractional 1470nm + 2940nm', 'Fractional CO₂ + RF microneedling', 'Fractional CO₂ UltraPulse'],
+ 'Key Indications': ['Facial rejuvenation, skin tightening, active acne, scar revision, vascular, rosacea, hair removal', 'Hybrid fractional resurfacing, skin rejuvenation, pigmentation, scar revision', 'Skin resurfacing, skin tightening, acne scars', 'Deep skin resurfacing, scar revision, pigmentation, rejuvenation'],
+ 'Proprietary Protocols': ['Fotona4D®, Fotona4D® Men, SmoothEye®, LipLase®, VectorLift®, SMOOTH®, FRAC3®, PIANO®', 'HALO® hybrid fractional protocol', 'None', 'UltraPulse SCAAR FX™ deep scar protocol'],
+ 'Treatment Categories Covered': ['Skin, hair, vascular, tightening, full facial platform','Skin resurfacing, pigment','Skin resurfacing, tightening','Skin resurfacing only'],
+ 'Downtime / Patient Comfort': ['Minimal, non-ablative passes often comfort-only, little to no downtime','Moderate, hybrid fractional recovery','Moderate, CO₂ and RF combination','Moderate to high, deep resurfacing'],
+ 'Skin Type Safety': ['All Fitzpatrick types I–VI','I–IV, CO₂ limitation','I–V, RF safer on darker types','I–IV, CO₂ limitation'],
+ 'Consumable Cost': ['Low, no consumables','Low','Medium, RF tips','Low'],
+ 'Pricing Tier': ['Advanced','Premium','Mid-Premium','Premium'],
+ 'Target Buyer / Practice Type': ['Facial aesthetics practice, rejuvenation-focused med-spa, dual-specialty clinic','Core dermatology, plastics, clinical benchmark buyers','Dermatology, plastics seeking combined resurfacing and tightening','Dermatology, plastics, deep resurfacing specialists'],
+ }
+, protocols:'Fotona4D®, Fotona4D® Men, SmoothEye®, LipLase®, VectorLift®, SMOOTH®, FRAC3®, PIANO®' },
+ 'sp-pro': {
+ fotonaGaps: ['Sciton JOULE® leads on BBL HEROic broadband light with published longevity data', 'No built-in IPL — high-volume photofacials require additional device', 'Lumenis Stellar M22 leads on IPL-primary multi-application platform', 'Greater training complexity vs modular single-handpiece competitors'],
+        attrs: AESTH_ATTRS,
+ competitors: ['Sciton JOULE®','Cynosure Elite iQ® Pro','Lumenis Stellar M22™'],
+ rows: {
+ 'Modality / Wavelength': ['Er:YAG 2940nm + Nd:YAG 1064nm', 'Er:YAG + Nd:YAG + BBL modular', 'Alexandrite 755nm + Nd:YAG 1064nm', 'IPL XPL™ + Nd:YAG + 1570nm ResurFX'],
+ 'Key Indications': ['Skin resurfacing, facial rejuvenation, hair removal, vascular, GYN, laser lipolysis, endovenous, scar revision, pigmented lesions, active acne, onychomycosis', 'Skin resurfacing, broadband light rejuvenation, hair removal, vascular, skin tightening', 'Hair removal all skin types, pigmentation, vascular, skin rejuvenation', 'Hair removal, skin rejuvenation, vascular, pigmentation, acne, resurfacing'],
+ 'Proprietary Protocols': ['Fotona4D®, TightSculpting®, NightLase®, FRAC3®, PIANO®, SMOOTH®, VERSA®, TURBO mode', 'BBL HEROic™, HALO® hybrid fractional', 'None', 'ResurFX™ non-ablative fractional'],
+ 'Treatment Categories Covered': ['Skin, hair, vascular, GYN, surgical, body contouring, 50+ FDA cleared applications','Skin, hair, vascular, BBL','Hair, skin, vascular, pigment','Hair, skin, vascular, pigment, resurfacing'],
+ 'Downtime / Patient Comfort': ['Minimal to none depending on indication','Low to moderate depending on module','Low, cooling integrated','Low to moderate depending on handpiece'],
+ 'Skin Type Safety': ['All Fitzpatrick types I–VI','I–VI depending on module','I–VI, dual wavelength','I–VI depending on handpiece'],
+ 'Consumable Cost': ['Low, no consumables','Low','Medium, maintenance','Medium, IPL filters and handpieces'],
+ 'Pricing Tier': ['Elite','Premium','Mid-Premium','Premium'],
+ 'Target Buyer / Practice Type': ['Full-service dermatology, plastics, high-volume multi-specialty aesthetic practice','Core dermatology, plastics, clinical benchmark buyers','Dermatology, plastics, high-volume hair and skin practice','Multi-service dermatology, med-spa seeking IPL-led platform'],
+ }
+, protocols:'Fotona4D®, TightSculpting®, NightLase®, FRAC3®, PIANO®, SMOOTH®, VERSA®, TURBO mode' },
+ 'dyn-max': {
+ fotonaGaps: ['Sciton JOULE® leads on BBL HEROic broadband light clinical validation', 'No built-in IPL capability — photofacial volume requires additional device', 'Lumenis Stellar M22 leads on IPL-primary platform breadth', 'Higher price point vs competitors in this set'],
+        attrs: AESTH_ATTRS,
+ competitors: ['Sciton JOULE®','Lumenis Stellar M22™','Cutera xeo®+'],
+ rows: {
+ 'Modality / Wavelength': ['Er:YAG 2940nm + Nd:YAG 1064nm', 'Er:YAG + Nd:YAG + BBL modular', 'IPL XPL™ + Nd:YAG + 1570nm ResurFX', 'IPL + Nd:YAG + Fractional'],
+ 'Key Indications': ['Facial rejuvenation, skin tightening, body contouring, hair removal, vascular, GYN, laser lipolysis, endovenous, scar revision, pigmented lesions, active acne', 'Skin resurfacing, broadband light rejuvenation, hair removal, vascular, tightening', 'Hair removal, skin rejuvenation, vascular, pigmentation, acne, resurfacing', 'Hair removal, vascular lesions, resurfacing, pigmentation'],
+ 'Proprietary Protocols': ['Fotona4D®, SmoothEye®, LipLase®, VectorLift®, TightSculpting®, TensorTight®, NightLase®, FRAC3®, PIANO®, SMOOTH®, TURBO mode', 'BBL HEROic™, HALO® hybrid fractional', 'ResurFX™ non-ablative fractional', 'None'],
+ 'Treatment Categories Covered': ['Skin, hair, vascular, body, GYN, surgical, 100+ treatment options','Skin, hair, vascular, BBL','Hair, skin, vascular, pigment, resurfacing','Skin, hair, vascular'],
+ 'Downtime / Patient Comfort': ['Minimal to none, CoolMist™ integrated cooling, no consumables','Low to moderate depending on module','Low to moderate depending on handpiece','Low, light-based treatments'],
+ 'Skin Type Safety': ['All Fitzpatrick types I–VI','I–VI depending on module','I–VI depending on handpiece','I–IV, IPL limitation on darker types'],
+ 'Consumable Cost': ['Low, no consumables, CoolMist™ uses water only','Low','Medium, IPL filters and handpieces','Medium, tips and applicators'],
+ 'Pricing Tier': ['Elite','Premium','Premium','Entry-Mid'],
+ 'Target Buyer / Practice Type': ['Premium full-service practices seeking maximum versatility and clinical range','Core dermatology, plastics, clinical benchmark buyers','Multi-service dermatology, med-spa seeking IPL-led platform','Multi-service aesthetic practice, med-spa'],
+ }
+, protocols:'Fotona4D®, SmoothEye®, LipLase®, VectorLift®, TightSculpting®, TensorTight®, NightLase®, FRAC3®, PIANO®, SMOOTH®, TURBO mode' },
+ 'sw-maqx': {
+ fotonaGaps: ['Candela PicoWay leads on multi-wavelength picosecond tattoo removal out of the box', 'Tattoo removal on resistant pigments may require StarWalker PQX upgrade', 'Cynosure PicoSure Pro leads on 755nm Alexandrite picosecond positioning', 'Aerolase Neo leads on skin-type inclusivity for diverse multicultural markets'],
+        attrs: AESTH_ATTRS,
+ competitors: ['Cynosure PicoSure® Pro','Candela PicoWay®','Cartessa Toro','Aerolase Neo®'],
+ rows: {
+ 'Modality / Wavelength': ['Nd:YAG 1064nm + KTP 532nm + 585nm dye + 650nm dye — 14 modalities across 4 wavelengths', 'Picosecond Alexandrite 755nm + 532nm + 1064nm', 'Picosecond Nd:YAG 1064nm + 532nm + 785nm', 'Picosecond Alexandrite 785nm', 'Nd:YAG 1064nm 650-microsecond'],
+ 'Key Indications': ['Multi-color tattoo removal, melasma, pigmentation, skin toning, vascular lesions, active acne, scar revision, hair removal', 'Tattoo removal, pigmentation, acne scars, skin rejuvenation', 'Multi-color tattoo removal, pigmentation, acne scars, skin rejuvenation', 'Tattoo removal, pigmentation, skin rejuvenation', 'Acne, rosacea, pigmentation, vascular, hair removal, skin rejuvenation'],
+ 'Proprietary Protocols': ['FracTAT® fractional tattoo removal, MaQX Q-switched multi-color protocol', 'PicoSure Focus™ lens array rejuvenation', 'PicoWay Resolve™ fractional rejuvenation', 'None', 'None'],
+ 'Treatment Categories Covered': ['Pigment, tattoo, vascular, rejuvenation, scar, hair','Pigment, tattoo, skin rejuvenation','Pigment, tattoo, skin rejuvenation','Tattoo, pigment focus','Broad 30+ indications, skin, vascular, hair'],
+ 'Downtime / Patient Comfort': ['Low, non-thermal photoacoustic approach','Low, picosecond minimal thermal','Low, picosecond minimal thermal','Low, picosecond minimal thermal','Minimal, low thermal damage'],
+ 'Skin Type Safety': ['All Fitzpatrick types I–VI','I–VI, 1064nm safe on darker types','I–VI, multi-wavelength','I–IV, Alexandrite limitation','I–VI, 1064nm inclusive'],
+ 'Consumable Cost': ['Low, no consumables','Low','Low','Low','Low, no consumables'],
+ 'Pricing Tier': ['Elite','Premium','Premium','Mid','Mid'],
+ 'Target Buyer / Practice Type': ['High-volume tattoo removal clinic, pigmentation and melasma specialist, rejuvenation practice','Dermatology, plastics, tattoo and pigment specialists','Dermatology, plastics, multi-color tattoo specialists','Tattoo removal focused clinic, med-spa entry','Diverse market dermatology, med-spa, broad indication coverage'],
+ }
+, protocols:'FracTAT® fractional tattoo removal, MaQX Q-switched multi-color protocol' },
+ 'sw-pqx': {
+ fotonaGaps: ['Candela PicoWay leads on established multi-wavelength picosecond tattoo removal', 'Cynosure PicoSure Pro leads on 755nm Alexandrite for blue and green tattoo pigments', 'No hair removal or vascular capability without additional device', 'Lumenis SPLENDOR X leads on dual-wavelength hair removal as a complement indication'],
+        attrs: AESTH_ATTRS,
+ competitors: ['Cynosure PicoSure® Pro','Candela PicoWay®','Lumenis SPLENDOR X™'],
+ rows: {
+ 'Modality / Wavelength': ['Picosecond Nd:YAG 1064nm + KTP 532nm — 300ps minimum pulse, 2.7GW peak power', 'Picosecond Alexandrite 755nm + 532nm + 1064nm', 'Picosecond Nd:YAG 1064nm + 532nm + 785nm', 'Alexandrite 755nm + Nd:YAG 1064nm — BLEND X® simultaneous dual-wavelength, not picosecond'],
+ 'Key Indications': ['Pigmentation disorders, multi-color tattoo removal, skin toning, scar revision, skin rejuvenation', 'Tattoo removal blue and green pigments, pigmentation, acne scars, skin rejuvenation', 'Multi-color tattoo removal, pigmentation, acne scars, rejuvenation', 'Hair removal, pigmentation, vascular lesions, skin rejuvenation'],
+ 'Proprietary Protocols': ['FracTAT® fractional tattoo removal protocol, ultra-short 300ps photoacoustic delivery', 'PicoSure Focus™ lens array rejuvenation', 'PicoWay Resolve™ fractional rejuvenation', 'BLEND X® simultaneous dual-wavelength hair removal'],
+ 'Treatment Categories Covered': ['Pigment, tattoo, scar, rejuvenation, toning','Pigment, tattoo, skin rejuvenation','Pigment, tattoo, skin rejuvenation','Hair, skin, vascular, pigment, not a pico platform'],
+ 'Downtime / Patient Comfort': ['Minimal, photoacoustic, fastest healing','Low, picosecond minimal thermal','Low, picosecond minimal thermal','Low, cooling integrated'],
+ 'Skin Type Safety': ['All Fitzpatrick types I–VI','I–VI, 1064nm safe on darker types','I–VI, multi-wavelength','I–VI, dual wavelength'],
+ 'Consumable Cost': ['Low, no consumables','Low','Low','Low'],
+ 'Pricing Tier': ['Elite','Premium','Premium','Premium'],
+ 'Target Buyer / Practice Type': ['Advanced pigment and tattoo specialist, high-volume rejuvenation practice, clinics seeking highest pico performance','Dermatology, plastics, tattoo and pigment specialists','Dermatology, plastics, multi-color tattoo specialists','Dermatology, plastics, hair and pigment dual-wavelength focus'],
+ }
+, protocols:'FracTAT® fractional tattoo removal protocol, ultra-short 300ps photoacoustic delivery' },
+ 'starformer': {
+ fotonaWins: ['No consumables — zero cycle cards or recurring costs', 'Full body coverage: abdomen, glutes, thighs, arms and pelvic floor', 'Performed through clothing — highest patient comfort', 'Pelvic floor + body contouring in one platform'],
+ fotonaGaps: ['BTL EMSCULPT NEO leads on consumer brand recognition and patient demand pull', 'BTL EMSELLA leads on seated hands-free pelvic floor positioning', 'InMode EvolveX leads on combined RF and EMS hands-free body platform', 'No skin resurfacing or laser capability — body and pelvic floor only'],
+ attrs: ['Technology Type','Key Indications','Treatment Areas','Session Experience','Consumable Cost','Pricing Tier','Target Buyer / Practice Type'],
+ competitors: ['BTL EMSCULPT NEO®','BTL EMSELLA®','InMode EvolveX','Sofwave PureImpact VIP'],
+ rows: {
+ 'Technology Type': ['HIMS — High Intensity Magnetic Stimulation, electromagnetic, non-laser', 'HIFEM® + synchronized RF', 'HIFEM electromagnetic', 'Hands-free bipolar RF + EMS', 'Plyometric muscle activation'],
+ 'Key Indications': ['Muscle strengthening, muscle re-education, atrophy prevention, circulation, body contouring, pelvic floor, urinary incontinence', 'Body contouring, muscle toning, fat reduction', 'Pelvic floor strengthening, incontinence, sexual wellness', 'Body contouring, muscle toning, skin tightening', 'Muscle toning, body contouring'],
+ 'Proprietary Protocols': ['None — non-laser electromagnetic platform', 'EMSCULPT NEO® combined HIFEM + RF protocol', 'EMSELLA® seated pelvic floor protocol', 'EvolveX® hands-free body protocol', 'PureImpact VIP® plyometric protocol'],
+ 'Treatment Areas': ['Abdomen, glutes, thighs, arms, pelvic floor, therapy and rehabilitation','Abdomen, glutes, thighs, arms','Pelvic floor only','Abdomen, arms, thighs','Abdomen, arms, thighs'],
+ 'Session Experience': ['Non-invasive, no downtime, performed through clothing, high patient comfort','Non-invasive, no downtime, no clothing removal needed','Non-invasive, seated, no downtime','Non-invasive, no downtime','Non-invasive, no downtime'],
+ 'Consumable Cost': ['Low, no consumables','High, cycle cards and applicators','High, cycle cards per treatment','High, applicators','Medium, consumable per treatment'],
+ 'Pricing Tier': ['Entry–Mid','Premium','Mid','Mid-Premium','Mid-Premium'],
+ 'Target Buyer / Practice Type': ['Med-spa, aesthetic body contouring clinics, gynecology and women\'s health practices, wellness and functional therapy clinics','High-volume body contouring practice, med-spa','Women\'s wellness, med-spa','Body-focused med-spa, hybrid clinic','Body toning focused practice, GLP-1 complementary clinic'],
+ }
+, protocols:'None — non-laser electromagnetic platform' },
+};
+// ─── LINEUP DATA ─────────────────────────────
+const LINEUP_DATA = {
+ dental: {
+ attrs: DENTAL_ATTRS,
+ devices: ['LightWalker® STE Pro Plus II','SkyPulse®','LightWalker® II','LightWalker® MAX'],
+ rows: {
+ 'Modality / Wavelength': ['Er:YAG 2940nm','Er:YAG 2940nm','Er:YAG 2940nm + Nd:YAG 1064nm','Er:YAG 2940nm + Nd:YAG 1064nm'],
+ 'Key Indications': ['Soft tissue surgery, perio, hygiene, endodontics, restorative cavity prep','Endo irrigation, canal debridement, disinfection, canal cleaning','Hard tissue, perio, endo, soft tissue, implant, oral surgery, PBM, facial aesthetics','Full dental — endo, perio, implant, oral surgery, restorative + Facial aesthetics — skin resurfacing, vascular, scar revision, GYN rejuvenation'],
+ 'Proprietary Protocols': ['SWEEPS® endodontic irrigation','SWEEPS®, R-SWEEPS® photoacoustic endo irrigation','SWEEPS®, R-SWEEPS®, NightLase®, TwinLight® Perio, SMOOTH®','Fotona4D®, NightLase®, LipLase®, SmoothLase®, SWEEPS®, SMOOTH®, FRAC3®, PIANO®'],
+ 'Hard Tissue Capability': ['True hard tissue, cavity prep, restorative','Er:YAG hard tissue capable','Full Er:YAG, enamel, dentin, caries removal','Full Er:YAG, Nd:YAG'],
+ 'Anesthesia Requirement': ['Often anesthesia-free','Often anesthesia-free','Often anesthesia-free','Often anesthesia-free'],
+ 'Clinical Versatility': ['Soft and hard tissue, multi-discipline','Endo-focused compact portable','Full dual-wavelength multi-specialty dental and facial aesthetic crossover','Full multi-specialty dental and aesthetic crossover'],
+ 'Consumable Cost': ['Low','Low','Low','Low'],
+ 'Pricing Tier': ['Foundation','Foundation','Advanced','Elite'],
+ },
+ tiers: ['Foundation','Foundation','Advanced','Elite'],
+ selectedIndex: {'lw-ste':0,'skypulse':1,'lw-ii':2,'lw-max':3}
+ },
+ aesthetics: {
+ attrs: AESTH_ATTRS,
+ devices: ['XS Dynamis','XP Dynamis','TW IntimaLaser','TW Fotona4D® Pro','SP Dynamis Pro','Dynamis MAX','SW MaQX','SW PQX'],
+ rows: {
+ 'Modality / Wavelength': ['Er:YAG 2940nm','Nd:YAG 1064nm','Er:YAG 2940nm + Nd:YAG 1064nm','Er:YAG 2940nm + Nd:YAG 1064nm','Er:YAG 2940nm + Nd:YAG 1064nm','Er:YAG 2940nm + Nd:YAG 1064nm','Nd:YAG 1064nm + KTP 532nm + 585nm dye + 650nm dye — 14 modalities across 4 wavelengths','Picosecond Nd:YAG 1064nm + KTP 532nm — 300ps minimum pulse, 2.7GW peak power'],
+ 'Key Indications': ['Skin resurfacing, soft tissue surgery, GYN rejuvenation','Hair removal, vascular lesions, warts, wrinkle reduction, acne','Skin resurfacing, scar revision, skin tightening, GYN rejuvenation, vascular, pain management, PBM','Facial rejuvenation, skin tightening, active acne, scar revision, vascular, rosacea, hair removal','Skin resurfacing, facial rejuvenation, hair removal, vascular, GYN, laser lipolysis, endovenous, scar revision, pigmented lesions, active acne, onychomycosis','Facial rejuvenation, skin tightening, body contouring, hair removal, vascular, GYN, laser lipolysis, endovenous, scar revision, pigmented lesions, active acne','Multi-color tattoo removal, melasma, pigmentation, skin toning, vascular lesions, active acne, scar revision, hair removal','Pigmentation disorders, multi-color tattoo removal, skin toning, scar revision, skin rejuvenation'],
+ 'Proprietary Protocols': ['SMOOTH® non-ablative GYN rejuvenation, Intimalase®, VSP resurfacing','None at this tier — single Nd:YAG platform','Intimalase®, Incontilase®, SMOOTH®, PIANO®, VERSA®','Fotona4D®, Fotona4D® Men, SmoothEye®, LipLase®, VectorLift®, SMOOTH®, FRAC3®, PIANO®','Fotona4D®, TightSculpting®, NightLase®, FRAC3®, PIANO®, SMOOTH®, VERSA®, TURBO mode','Fotona4D®, SmoothEye®, LipLase®, VectorLift®, TightSculpting®, TensorTight®, NightLase®, FRAC3®, PIANO®, SMOOTH®, TURBO mode','FracTAT® fractional tattoo removal, MaQX Q-switched multi-color protocol','FracTAT® fractional tattoo removal protocol, ultra-short 300ps photoacoustic delivery'],
+ 'Treatment Categories Covered': ['Skin, GYN','Skin, hair, vascular','Skin, GYN, vascular, therapy (pain, PBM)','Skin, hair, vascular, tightening, full facial platform','Skin, hair, vascular, GYN, surgical, body contouring, 50+ FDA cleared applications','Skin, hair, vascular, body, GYN, surgical, 100+ treatment options','Pigment, tattoo, vascular, rejuvenation, scar, hair','Pigment, tattoo, scar, rejuvenation, toning'],
+ 'Downtime / Patient Comfort': ['Low to none, often anesthesia-free','Low, often anesthesia-free','Minimal to none, often anesthesia-free, high patient comfort','Minimal, non-ablative passes comfort-only, little to no downtime','Minimal to none depending on indication','Minimal to none, CoolMist™ integrated cooling','Low, non-thermal photoacoustic','Minimal, photoacoustic, fastest healing'],
+ 'Skin Type Safety': ['All Fitzpatrick types I–VI','All Fitzpatrick types I–VI','All Fitzpatrick types I–VI','All Fitzpatrick types I–VI','All Fitzpatrick types I–VI','All Fitzpatrick types I–VI','All Fitzpatrick types I–VI','All Fitzpatrick types I–VI'],
+ 'Consumable Cost': ['Low, no consumables','Low, no consumables','Low, no consumables','Low, no consumables','Low, no consumables','Low, no consumables, CoolMist™ uses water only','Low, no consumables','Low, no consumables'],
+ 'Pricing Tier': ['Foundation','Foundation','Advanced','Advanced','Elite','Elite','Elite','Elite'],
+ 'Target Buyer / Practice Type': ['Dermatology, GYN, resurfacing-focused aesthetic practice','TBD — confirm internally','Dermatology, gynecology-focused practice, aesthetic clinics expanding into functional treatments','Facial aesthetics practice, rejuvenation-focused med-spa, dual-specialty clinic','Full-service dermatology, plastics, high-volume multi-specialty aesthetic practice','Premium full-service practices seeking maximum versatility and clinical range','High-volume tattoo removal clinic, pigmentation and melasma specialist, rejuvenation practice','Advanced pigment and tattoo specialist, high-volume rejuvenation practice'],
+ },
+ tiers: ['Foundation','Foundation','Advanced','Advanced','Elite','Elite','Elite','Elite'],
+ selectedIndex: {'xs-dyn':0,'xp-dyn':1,'tw-intima':2,'tw-4d':3,'sp-pro':4,'dyn-max':5,'sw-maqx':6,'sw-pqx':7}
+ }
+};
+
+// ─── STANDALONE DATA ─────────────────────────
+const STANDALONE_DATA = {
+ 'lw-ste': { tier:'Foundation', modality:'Er:YAG 2940nm', indications:'Soft tissue surgery, perio, hygiene, endodontics, restorative cavity prep', hardTissue:'True hard tissue capability, cavity prep, restorative', anesthesia:'Often anesthesia-free, reduced patient friction', versatility:'Soft and hard tissue capable, multi-discipline', consumables:'Low, minimal recurring, no blades or sutures', pricing:'Foundation', bestFit:'GP entry, first laser buyers, practices adding endo and restorative workflows', protocols:'SWEEPS® endodontic irrigation' },
+ 'skypulse': { tier:'Foundation', modality:'Er:YAG 2940nm', indications:'Endo irrigation, canal debridement, disinfection, canal cleaning', hardTissue:'Er:YAG hard tissue capable', anesthesia:'Reduced, often anesthesia-free', versatility:'Endo-focused, compact portable', consumables:'Low, minimal recurring', pricing:'Foundation', bestFit:'Endo-focused entry, practices adding laser-assisted endodontics', protocols:'SWEEPS®, R-SWEEPS® photoacoustic endo irrigation' },
+ 'lw-ii': { tier:'Advanced', modality:'Er:YAG 2940nm + Nd:YAG 1064nm', indications:'Hard tissue prep, cavity prep, restorative, endodontics, periodontics, oral surgery, implantology, peri-implantitis, PBM, facial aesthetics', hardTissue:'Full Er:YAG hard tissue, enamel, dentin, caries removal', anesthesia:'Reduced, often anesthesia-free for cavity prep and most soft tissue procedures', versatility:'Full dual-wavelength multi-specialty dental and facial aesthetic crossover', consumables:'Low, no consumables, tipless and tipped handpiece options', pricing:'Advanced', bestFit:'GP and perio, expanding clinical range, practices adding facial aesthetic revenue', protocols:'SWEEPS®, R-SWEEPS®, NightLase®, TwinLight® Perio, SMOOTH®' },
+ 'lw-max': { tier:'Elite', modality:'Er:YAG 2940nm + Nd:YAG 1064nm', indications:'Full dental — endo, perio, implant, oral surgery, restorative + Facial aesthetics — skin resurfacing, vascular, scar revision, GYN rejuvenation', hardTissue:'Full Er:YAG, Nd:YAG', anesthesia:'Reduced, often anesthesia-free', versatility:'Full multi-specialty dental and aesthetic crossover, dual-wavelength platform', consumables:'Low, no consumables', pricing:'Elite', bestFit:'Full-service GP, specialist, esthetic-forward practice', protocols:'Fotona4D®, NightLase®, LipLase®, SmoothLase®, SWEEPS®, SMOOTH®, FRAC3®, PIANO®' },
+ 'xs-dyn': { tier:'Foundation', modality:'Er:YAG 2940nm', indications:'Skin resurfacing, soft tissue surgery, GYN rejuvenation', categories:'Skin, GYN', downtime:'Low to none, often anesthesia-free', skinSafety:'All Fitzpatrick types I–VI', consumables:'Low, no consumables', pricing:'Foundation', bestFit:'Dermatology, GYN, resurfacing-focused aesthetic practice', protocols:'SMOOTH® non-ablative GYN rejuvenation, Intimalase®, VSP resurfacing' },
+ 'xp-dyn': { tier:'Foundation', modality:'Nd:YAG 1064nm', indications:'Hair removal, vascular lesions, warts, wrinkle reduction, acne', categories:'Skin, hair, vascular', downtime:'Low, often anesthesia-free', skinSafety:'All Fitzpatrick types I–VI', consumables:'Low, no consumables', pricing:'Foundation', bestFit:'TBD — confirm internally', protocols:'None at this tier — single Nd:YAG platform' },
+ 'tw-intima': { tier:'Advanced', modality:'Er:YAG 2940nm + Nd:YAG 1064nm', indications:'Skin resurfacing, scar revision, skin tightening, GYN rejuvenation, vascular treatments, pain management, PBM', categories:'Skin, GYN, vascular, therapy (pain, PBM)', downtime:'Minimal to none, SMOOTH® non-ablative treatments, often anesthesia-free, high patient comfort', skinSafety:'All Fitzpatrick types I–VI', consumables:'Low, no consumables', pricing:'Advanced', bestFit:'Dermatology, gynecology-focused practice, aesthetic clinics expanding into functional treatments, resurfacing and tightening focused aesthetic practice', protocols:'Intimalase®, Incontilase®, SMOOTH®, PIANO®, VERSA®' },
+ 'tw-4d': { tier:'Advanced', modality:'Er:YAG 2940nm + Nd:YAG 1064nm', indications:'Facial rejuvenation, skin tightening, active acne, scar revision, vascular lesions, rosacea, hair removal', categories:'Skin, hair, vascular, tightening, full facial platform', downtime:'Minimal, non-ablative passes often comfort-only, little to no downtime', skinSafety:'All Fitzpatrick types I–VI', consumables:'Low, no consumables', pricing:'Advanced', bestFit:'Facial aesthetics practice, rejuvenation-focused med-spa, dual-specialty clinic', protocols:'Fotona4D®, Fotona4D® Men, SmoothEye®, LipLase®, VectorLift®, SMOOTH®, FRAC3®, PIANO®' },
+ 'sp-pro': { tier:'Elite', modality:'Er:YAG 2940nm + Nd:YAG 1064nm', indications:'Skin resurfacing, facial rejuvenation, hair removal, vascular, GYN, laser lipolysis, endovenous, scar revision, pigmented lesions, active acne, onychomycosis', categories:'Skin, hair, vascular, GYN, surgical, body contouring, 50+ FDA cleared applications', downtime:'Minimal to none depending on indication', skinSafety:'All Fitzpatrick types I–VI', consumables:'Low, no consumables', pricing:'Elite', bestFit:'Full-service dermatology, plastics, high-volume multi-specialty aesthetic practice', protocols:'Fotona4D®, TightSculpting®, NightLase®, FRAC3®, PIANO®, SMOOTH®, VERSA®, TURBO mode' },
+ 'dyn-max': { tier:'Elite', modality:'Er:YAG 2940nm + Nd:YAG 1064nm', indications:'Facial rejuvenation, skin tightening, body contouring, hair removal, vascular, GYN, laser lipolysis, endovenous, scar revision, pigmented lesions, active acne', categories:'Skin, hair, vascular, body, GYN, surgical, 100+ treatment options', downtime:'Minimal to none, Fotona® CoolMist™ integrated cooling, no consumables', skinSafety:'All Fitzpatrick types I–VI', consumables:'Low, no consumables, CoolMist™ uses water only', pricing:'Elite', bestFit:'Premium full-service practices seeking maximum versatility and clinical range', protocols:'Fotona4D®, SmoothEye®, LipLase®, VectorLift®, TightSculpting®, TensorTight®, NightLase®, FRAC3®, PIANO®, SMOOTH®, TURBO mode' },
+ 'sw-maqx': { tier:'Elite', modality:'Nd:YAG 1064nm + KTP 532nm + 585nm dye + 650nm dye — 14 modalities across 4 wavelengths', indications:'Multi-color tattoo removal, melasma, pigmentation, skin toning, vascular lesions, active acne, scar revision, hair removal', categories:'Pigment, tattoo, vascular, rejuvenation, scar, hair', downtime:'Low, non-thermal photoacoustic approach', skinSafety:'All Fitzpatrick types I–VI', consumables:'Low, no consumables', pricing:'Elite', bestFit:'High-volume tattoo removal clinic, pigmentation and melasma specialist, rejuvenation practice', protocols:'FracTAT® fractional tattoo removal, MaQX Q-switched multi-color protocol' },
+ 'sw-pqx': { tier:'Elite', modality:'Picosecond Nd:YAG 1064nm + KTP 532nm — 300ps minimum pulse, 2.7GW peak power', indications:'Pigmentation disorders, multi-color tattoo removal, skin toning, scar revision, skin rejuvenation', categories:'Pigment, tattoo, scar, rejuvenation, toning', downtime:'Minimal, photoacoustic, fastest healing', skinSafety:'All Fitzpatrick types I–VI', consumables:'Low, no consumables', pricing:'Elite', bestFit:'Advanced pigment and tattoo specialist, high-volume rejuvenation practice, clinics seeking highest pico performance', protocols:'FracTAT® fractional tattoo removal protocol, ultra-short 300ps photoacoustic delivery' },
+ 'starformer': { tier:'Entry-Mid', modality:'HIMS — High Intensity Magnetic Stimulation, electromagnetic, non-laser', indications:'Muscle strengthening, muscle re-education, atrophy prevention, circulation, body contouring, pelvic floor strengthening, urinary incontinence', categories:'Body (abdomen, glutes, thighs, arms), pelvic floor (GYN, functional), therapy and rehabilitation', downtime:'Non-invasive, no downtime, performed through clothing, high patient comfort', skinSafety:'All skin types, energy bypasses skin surface', consumables:'Low, no consumables', pricing:'Entry–Mid', bestFit:'Med-spa, aesthetic body contouring clinics, gynecology and women\'s health practices, wellness and functional therapy clinics', protocols:'None — non-laser electromagnetic platform' },
+};
+
+// ─── BULLET SORT ORDERS ──────────────────────
+const BULLET_ORDER = {
+ 'dental:Modality / Wavelength': ['er:yag','nd:yag','er,cr:ysgg','diode','co₂','co2','electric','aesthetic wavelengths','full pulse suite','ssp','sweeps'],
+ 'dental:Key Indications': ['soft tissue','hard tissue','perio','hygiene','endo','debridement','disinfection','canal','restorative','implant','nightlase','oral surgery','frenectomy','tots','crown','facial','hair','vascular','whitening','pbm','hemostasis','cavity','pediatric','implantology','guided surgery'],
+ 'aesthetics:Modality / Wavelength': ['er:yag','nd:yag','qcw','picosecond','532nm','585nm','650nm','755nm','diode','ipl','co₂','co2','rf','bbl','smooth','frac3','piano','vsp','maqx','fractat','blend x','full pulse suite','300ps','2.7gw'],
+ 'aesthetics:Key Indications': ['skin resurfacing','skin tightening','skin rejuvenation','scar','pigmented lesions','melasma','pigmentation','tattoo removal','multi-color tattoo','acne scars','active acne','rosacea','hair removal','vascular','laser lipolysis','endovenous','fractat','fotona4d','vaginal','incontinence','pelvic floor','hpv','lesions','gyn surgery','toning'],
+ 'aesthetics:Treatment Categories Covered': ['skin','hair','vascular','gyn','surgical','pelvic floor','pigment','tattoo','full facial','body','lesion','non-invasive','aesthetic','broadest','toning'],
+ 'aesthetics:Skin Type Safety': ['all fitzpatrick','I–VI','I–IV','I–V','all tissue','mucosal'],
+};
+
+function sortedBullets(parts, key) {
+ const order = BULLET_ORDER[key];
+ if (!order || !parts || parts.length <= 1) return parts;
+ return [...parts].sort((a,b) => {
+ const ai = order.findIndex(o => a.toLowerCase().includes(o));
+ const bi = order.findIndex(o => b.toLowerCase().includes(o));
+ return (ai===-1?999:ai) - (bi===-1?999:bi);
+ });
+}
+// ─── HELPERS ─────────────────────────────────
+const NO_BULLET_ATTRS = new Set();
+
+function splitOnComma(text) {
+ const parts=[]; let current=''; let depth=0;
+ for(let i=0;i<text.length;i++){
+ const ch=text[i];
+ if(ch==='(') depth++;
+ else if(ch===')') depth--;
+ if(depth===0&&ch===','&&text[i+1]===' '){parts.push(current.trim());current='';i++;}
+ else current+=ch;
+ }
+ if(current.trim()) parts.push(current.trim());
+ return parts;
+}
+function splitOnPlus(text) {
+ const parts=[]; let current=''; let depth=0;
+ for(let i=0;i<text.length;i++){
+ const ch=text[i];
+ if(ch==='(') depth++;
+ else if(ch===')') depth--;
+ if(depth===0&&ch==='+'&&text[i-1]===' '&&text[i+1]===' '){parts.push(current.trim());current='';i++;}
+ else current+=ch;
+ }
+ if(current.trim()) parts.push(current.trim());
+ return parts.length>0?parts:[text];
+}
+function splitValue(text, attr) {
+ if(!text||text==='—') return [text||'—'];
+ if(attr==='Modality / Wavelength'||attr==='Technology Type'){
+ const sp=text.split(/;\s+/);
+ if(sp.length>1){const p=[];sp.forEach(s=>p.push(...splitOnPlus(s)));return p.map(x=>x.trim()).filter(Boolean);}
+ const pp=splitOnPlus(text);
+ if(pp.length>1) return pp.map(x=>x.trim()).filter(Boolean);
+ return splitOnComma(text);
+ }
+ if(attr==='Anesthesia Requirement'){const p=text.split(/;\s+/);if(p.length>1)return p.map(x=>x.trim()).filter(Boolean);}
+ if(attr==='Clinical Versatility'){
+ const pp=splitOnPlus(text);if(pp.length>1)return pp.map(x=>x.trim()).filter(Boolean);
+ const sp=text.split(/;\s+/);if(sp.length>1)return sp.map(x=>x.trim()).filter(Boolean);
+ }
+ return splitOnComma(text);
+}
+function toSentenceCase(str) {
+ if(!str) return str;
+ return str.charAt(0).toUpperCase()+str.slice(1).toLowerCase()
+ .replace(/\ber:yag\b/gi,'Er:YAG').replace(/\bnd:yag\b/gi,'Nd:YAG').replace(/\ber,cr:ysgg\b/gi,'Er,Cr:YSGG')
+ .replace(/\bqcw\b/gi,'QCW').replace(/\bipl\b/gi,'IPL').replace(/\brf\b/gi,'RF').replace(/co₂/gi,'CO₂')
+ .replace(/\bbbl\b/gi,'BBL').replace(/\bhifem\b/gi,'HIFEM').replace(/\bems\b/gi,'EMS').replace(/\bgyn\b/gi,'GYN')
+ .replace(/ob\/gyn/gi,'OB/GYN').replace(/\bpbm\b/gi,'PBM').replace(/\btots\b/gi,'TOTS').replace(/\bvsp\b/gi,'VSP')
+ .replace(/\bssp\b/gi,'SSP').replace(/frac3®/gi,'FRAC3®').replace(/piano®/gi,'PIANO®').replace(/smooth®/gi,'SMOOTH®')
+ .replace(/fractat®/gi,'FracTAT®').replace(/\bmaqx\b/gi,'MaQX').replace(/nightlase®/gi,'NightLase®')
+ .replace(/sweeps®/gi,'SWEEPS®').replace(/r-sweeps®/gi,'R-SWEEPS®').replace(/lanap®/gi,'LANAP®')
+ .replace(/lapip™/gi,'LAPIP™').replace(/blast™/gi,'BLAST™').replace(/coolpeel®/gi,'CoolPeel®')
+ .replace(/xpl™/gi,'XPL™').replace(/blend x®/gi,'BLEND X®').replace(/fotona4d®/gi,'Fotona4D®')
+ .replace(/halo®/gi,'HALO®').replace(/n\/a/gi,'N/A').replace(/I–VI/gi,'I–VI').replace(/I–IV/gi,'I–IV')
+ .replace(/I–V/gi,'I–V').replace(/I–VII/gi,'I–VII').replace(/(\d+)nm/g,(_,n)=>n+'nm')
+ .replace(/(\d+)ps/g,(_,n)=>n+'ps').replace(/(\d+)gw/gi,(_,n)=>n+'GW').replace(/(\d+)μm/gi,(_,n)=>n+'μm')
+ .replace(/\bhims\b/gi,'HIMS');
+}
+function toBullets(text, attr, sortKey) {
+ if(!text||text==='—') return text||'—';
+ let parts=splitValue(text,attr);
+ if(sortKey) parts=sortedBullets(parts,sortKey);
+ return `<ul class="cell-bullets">${parts.map(p=>`<li>${toSentenceCase(p)}</li>`).join('')}</ul>`;
+}
+function specBullets(text) { return toBullets(text,null,null); }
+
+function rawBullets(text) {
+ // Like specBullets but preserves original casing — used for device names
+ if(!text||text==='—') return text||'—';
+ const parts = splitOnComma(text);
+ if(parts.length<=1) return text;
+ return `<ul class="cell-bullets">${parts.map(p=>`<li>${p.trim()}</li>`).join('')}</ul>`;
+}
+
+// ─── STATE ───────────────────────────────────
+let state = {
+ step: 0,
+ division: null,
+ pathType: null,
+ device: null,
+ deviceName: null,
+ competitorBrand: null,
+ competitorBrandName: null,
+ view: null,
+};
+const isFotonaPath = () => state.pathType === 'fotona';
+const isCompetitorPath = () => state.pathType === 'competition';
+function getStepLabels() {
+ if(state.pathType==='fotona') return ['Division','Path','Fotona® Device','View','Results'];
+ if(state.pathType==='competition') return ['Division','Path','Competitor Brand','Battlecard','Devices'];
+ return ['Division','Path','Selection','Review','Results'];
+}
+// ─── RENDER ──────────────────────────────────
+function render() {
+ const app = document.getElementById('app');
+ const nav = document.getElementById('bottomNav');
+
+ if(state.step===0){
+ nav.style.display='none';
+ app.innerHTML=`
+ <div class="intro-screen">
+ <div class="intro-card fade-in">
+ <div class="intro-eyebrow">Fotona® Competitive Benchmark Tool</div>
+ <h1 class="intro-headline">Build a competitive benchmark in seconds</h1>
+ <p class="intro-subtext">Quickly compare Fotona® devices and competitive offerings.</p>
+ <p class="intro-support">Use this during prep or live conversations to quickly frame the right positioning story without digging through slides.</p>
+ <button class="intro-cta" onclick="startBenchmark()">Start Benchmark →</button>
+ </div>
+ </div>`;
+ return;
+ }
+
+ nav.style.display='flex';
+ app.innerHTML=`
+ <div class="main-col" id="mainCol">
+ <div class="header-card" id="headerCard">
+ <div class="badge-row">
+ <span class="tool-badge">FOTONA® COMPETITIVE BENCHMARK TOOL</span>
+ <span class="step-label" id="stepLabel"></span>
+ ${state.pathType ? `<span class="path-badge ${state.pathType}" id="pathBadge">${state.pathType==='fotona'?'FOTONA® PATH':'COMPETITOR PATH'}</span>` : ''}
+ </div>
+ <h1 class="header-title" id="headerTitle"></h1>
+ <p class="header-subtitle" id="headerSubtitle"></p>
+ <div id="headerTip"></div>
+ <div class="progress-bar" id="progressBar"></div>
+ </div>
+ <div class="content-card fade-in" id="contentCard"></div>
+ </div>
+ <div class="sidebar-col">
+ <div class="summary-card">
+ <h3>Selection Summary</h3>
+ <p class="summary-hint">Your current selections will appear here as you build the benchmark.</p>
+ <div id="summaryBody"></div>
+ </div>
+ </div>`;
+
+ updateProgress();
+ updateSummary();
+ updateNav();
+
+ if(state.step===1) renderDivision();
+ else if(state.step===2) renderPathChoice();
+ else if(isFotonaPath()) {
+ if(state.step===3) renderFotonaDevice();
+ else if(state.step===4) renderFotonaView();
+ else if(state.step===5) renderFotonaResults();
+ } else if(isCompetitorPath()) {
+ if(state.step===3) renderCompetitorBrand();
+ else if(state.step===4) renderCompetitorBattlecard();
+ else if(state.step===5) renderCompetitorDevices();
+ }
+}
+
+function updateProgress() {
+ const labels = getStepLabels();
+ const el = document.getElementById('stepLabel');
+ if(el && state.step>=1) el.textContent = `Step ${state.step} of 5`;
+ const pb = document.getElementById('progressBar');
+ if(!pb) return;
+ let html = '';
+ for(let i=0;i<labels.length;i++){
+ const snum = i+1;
+ const isDone = snum < state.step;
+ const isActive = snum === state.step;
+ const cls = isDone?'done':isActive?'active':'';
+ const nameCls = isDone?'done':isActive?'active':'';
+ html += `<div class="progress-step">
+ <div class="step-circle ${cls}">${isDone?'✓':snum}</div>
+ <div class="step-name ${nameCls}">${labels[i]}</div>
+ </div>`;
+ if(i<labels.length-1) html+=`<div class="progress-connector ${isDone||isActive&&snum<state.step?'active':''}"></div>`;
+ }
+ pb.innerHTML = html;
+ // Fix connector active state
+ const connectors = pb.querySelectorAll('.progress-connector');
+ connectors.forEach((c,i)=>{ if(i<state.step-1) c.classList.add('active'); });
+}
+
+function updateSummary() {
+ const body = document.getElementById('summaryBody');
+ if(!body) return;
+ if(!state.division){ body.innerHTML='<p class="summary-empty">Your current selections will appear here as you build the benchmark.</p>'; return; }
+ let html='';
+ html+=`<div class="summary-item"><div class="s-label">Division</div><div class="s-value">${state.division==='dental'?'Dental':'Aesthetics'}</div></div>`;
+ if(state.pathType){
+ html+=`<div class="summary-divider"></div>`;
+ html+=`<div class="summary-item"><div class="s-label">Path</div><div class="s-value">${state.pathType==='fotona'?'Fotona®':'Competition'}</div></div>`;
+ }
+ if(isFotonaPath()&&state.deviceName){
+ const sd=STANDALONE_DATA[state.device];
+ html+=`<div class="summary-divider"></div>`;
+ html+=`<div class="summary-item"><div class="s-label">Fotona® Device</div><div class="s-value">${state.deviceName}</div></div>`;
+ html+=`<div class="summary-divider"></div>`;
+ if(sd) html+=`<div class="summary-item"><div class="s-label">Tier</div><div class="s-value">${sd.tier}</div></div>`;
+ html+=`<div class="summary-divider"></div>`;
+ if(state.view){
+ const v=VIEWS.find(x=>x.id===state.view);
+ html+=`<div class="summary-item"><div class="s-label">View</div><div class="s-value">${v?v.name:''}</div></div>`;
+ }
+ }
+ if(isCompetitorPath()&&state.competitorBrandName){
+ html+=`<div class="summary-divider"></div>`;
+ html+=`<div class="summary-item"><div class="s-label">Competitor Brand</div><div class="s-value">${state.competitorBrandName}</div></div>`;
+ const bc=COMPETITOR_BATTLECARDS[state.competitorBrand];
+ if(bc&&state.step>=4){
+ html+=`<div class="summary-highlight"><div class="s-label">Best Fotona® Device to Position Against</div><div class="s-value">${bc.bestFotona}</div></div>`;
+ }
+ }
+ body.innerHTML=html;
+
+ const card = body.closest('.summary-card');
+ if(card){
+   card.classList.remove('summary-updated');
+   void card.offsetWidth;
+   card.classList.add('summary-updated');
+   window.setTimeout(() => card.classList.remove('summary-updated'), 450);
+ }
+}
+
+function updateNav() {
+ const btnBack=document.getElementById('btnBack');
+ const btnNext=document.getElementById('btnNext');
+ if(!btnBack||!btnNext) return;
+ btnBack.className='btn-back'+(state.step<=1?' disabled':'');
+
+ if(isFotonaPath()&&state.step===5){
+ btnNext.textContent='↺ Start Over'; btnNext.className='btn-next ready'; return;
+ }
+ if(isCompetitorPath()&&state.step===5){
+ btnNext.textContent='↺ Start Over'; btnNext.className='btn-next ready'; return;
+ }
+ btnNext.textContent='Next →';
+ const canAdvance=(state.step===1&&state.division)||
+ (state.step===2&&state.pathType)||
+ (isFotonaPath()&&state.step===3&&state.device)||
+ (isFotonaPath()&&state.step===4&&state.view)||
+ (isCompetitorPath()&&state.step===3&&state.competitorBrand)||
+ (isCompetitorPath()&&state.step===4)||
+ false;
+ btnNext.className='btn-next'+(canAdvance?' ready':' disabled');
+}
+
+// ─── STEP RENDERERS ──────────────────────────
+function setHeader(title, subtitle, tip='') {
+ const ht=document.getElementById('headerTitle');
+ const hs=document.getElementById('headerSubtitle');
+ const htip=document.getElementById('headerTip');
+ if(ht) ht.textContent=title;
+ if(hs) hs.textContent=subtitle;
+ if(htip) htip.innerHTML=tip?`<p class="header-tip">${tip}</p>`:'';
+}
+
+function renderDivision() {
+ setHeader('First, choose a division.','Select the area of care most relevant to this conversation.','This determines which Fotona® devices and competitors are shown.');
+ document.getElementById('contentCard').innerHTML=`
+ <h2>Which division?</h2>
+ <p class="card-sub">Choose the area of care that applies to this practice.</p>
+ <div class="selection-grid cols-2" style="margin-top:18px">
+ <div class="sel-card ${state.division==='dental'?'selected':''}" onclick="select('division','dental')">
+ <div class="card-title">Dental</div>
+ <div class="card-desc">Dental practices across GP, specialist, and surgical pathways.</div>
+ </div>
+ <div class="sel-card ${state.division==='aesthetics'?'selected':''}" onclick="select('division','aesthetics')">
+ <div class="card-title">Aesthetics</div>
+ <div class="card-desc">Facial, body, and skin-focused clinics and medspas.</div>
+ </div>
+ </div>`;
+}
+
+function renderPathChoice() {
+ setHeader('What are you benchmarking?','Choose whether to position a Fotona® device or evaluate a competitor brand.','This choice determines the rest of the workflow.');
+ document.getElementById('contentCard').innerHTML=`
+ <h2>Select a path.</h2>
+ <p class="card-sub">Choose how you want to use this tool in this conversation.</p>
+ <div class="selection-grid cols-2" style="margin-top:18px">
+ <div class="sel-card ${state.pathType==='fotona'?'selected':''}" onclick="select('pathType','fotona')">
+ <div class="card-title">Fotona®</div>
+ <div class="card-desc">Benchmark a Fotona® device against the market or within the Fotona® lineup.</div>
+ </div>
+ <div class="sel-card ${state.pathType==='competition'?'selected':''}" onclick="select('pathType','competition')">
+ <div class="card-title">Competition</div>
+ <div class="card-desc">Review a competitor brand, understand their weaknesses, and identify which Fotona® device to position against them.</div>
+ </div>
+ </div>`;
+}
+
+function renderFotonaDevice() {
+ setHeader('Now select a Fotona® device.','Choose the device you want to benchmark in this conversation.','Select the device most relevant to the practice you\'re speaking with.');
+ const devices=state.division==='dental'?DENTAL_DEVICES:AESTH_DEVICES;
+ let html='';
+ ['Foundation','Advanced','Elite','Entry-Mid'].forEach(tier=>{
+ const inTier=devices.filter(d=>d.tier===tier);
+ if(!inTier.length) return;
+ html+=`<div class="section-label" style="margin-top:${html?'20px':'0'}">${tier}</div><div class="selection-grid cols-auto">`;
+ inTier.forEach(d=>{
+ html+=`<div class="sel-card ${state.device===d.id?'selected':''}" onclick="selectDevice('${d.id}','${d.name.replace(/'/g,"\\'")}')">
+ <span class="card-badge badge-${tier.toLowerCase().replace(/[^a-z]/g,'-')}">${tier}</span>
+ <div class="card-title">${d.name}</div>
+ <div class="card-desc">${d.desc}</div>
+ <div class="card-meta">${d.modality}</div>
+ </div>`;
+ });
+ html+='</div>';
+ });
+ document.getElementById('contentCard').innerHTML=`<h2>Select a Fotona® device.</h2><p class="card-sub">Choose the device for this benchmark.</p><div style="margin-top:16px">${html}</div>`;
+}
+
+function renderFotonaView() {
+ setHeader('Choose your view.','Select how you want to compare this device in this conversation.','');
+ const availableViews = state.device==='starformer'
+ ? VIEWS.filter(v=>v.id!=='vs-lineup')
+ : VIEWS;
+ let html=`<div class="selection-grid cols-auto" style="margin-top:4px">`;
+ availableViews.forEach(v=>{
+ html+=`<div class="sel-card ${state.view===v.id?'selected':''}" onclick="select('view','${v.id}')">
+ <div class="view-icon">${v.icon}</div>
+ <div class="card-title">${v.name}</div>
+ <div class="card-desc">${v.desc}</div>
+ <div class="card-use">${v.use}</div>
+ </div>`;
+ });
+ html+='</div>';
+ document.getElementById('contentCard').innerHTML=`<h2>Select a view.</h2><p class="card-sub">Choose how you want to benchmark <strong style="color:#fff">${state.deviceName}</strong>.</p><div style="margin-top:16px">${html}</div>`;
+}
+
+function renderFotonaResults() {
+ const viewName=VIEWS.find(v=>v.id===state.view)?.name||'';
+ setHeader(state.deviceName, viewName);
+ const resultHeader=`
+ <div class="result-header">
+ <div class="result-header-icon">✅</div>
+ <div class="result-header-text">
+ <h3>Your benchmark is ready</h3>
+ <p>Use this view to support the conversation and reinforce where Fotona® wins.</p>
+ <div class="result-meta">
+ <span>${state.deviceName}</span>
+ <span>${viewName}</span>
+ <span>${state.division==='dental'?'Dental':'Aesthetics'}</span>
+ </div>
+ </div>
+ </div>`;
+
+ if(state.view==='standalone') renderStandalone(resultHeader);
+ else if(state.view==='vs-comp') renderVsComp(resultHeader);
+ else if(state.view==='vs-lineup') renderVsLineup(resultHeader);
+}
+
+function renderStandalone(headerHtml='') {
+ const d=STANDALONE_DATA[state.device];
+ if(!d){document.getElementById('contentCard').innerHTML=headerHtml+'<p>No data.</p>';return;}
+ const tierClass=d.tier.toLowerCase().replace(/[^a-z]/g,'-');
+ const isDental=state.division==='dental';
+ const dentalFields=`
+ <div class="spec-item"><div class="spec-label">Hard Tissue Capability</div><div class="spec-value">${specBullets(d.hardTissue||'—')}</div></div>
+ <div class="spec-item"><div class="spec-label">Anesthesia Requirement</div><div class="spec-value">${specBullets(d.anesthesia||'—')}</div></div>
+ <div class="spec-item full-width"><div class="spec-label">Clinical Versatility</div><div class="spec-value">${specBullets(d.versatility||'—')}</div></div>`;
+ const aesthFields=`
+ <div class="spec-item full-width"><div class="spec-label">Treatment Categories Covered</div><div class="spec-value">${specBullets(d.categories||'—')}</div></div>
+ <div class="spec-item"><div class="spec-label">Downtime / Patient Comfort</div><div class="spec-value">${specBullets(d.downtime||'—')}</div></div>
+ <div class="spec-item"><div class="spec-label">Skin Type Safety</div><div class="spec-value">${specBullets(d.skinSafety||'—')}</div></div>`;
+ document.getElementById('contentCard').innerHTML=`${headerHtml}
+ <div class="spec-grid">
+ <div class="spec-item"><div class="spec-label">Tier</div><div class="spec-value"><span class="card-badge badge-${tierClass}">${d.tier}</span></div></div>
+ <div class="spec-item"><div class="spec-label">Pricing</div><div class="spec-value">${specBullets(d.pricing)}</div></div>
+ <div class="spec-item full-width"><div class="spec-label">Modality / Wavelength</div><div class="spec-value">${specBullets(d.modality)}</div></div>
+ <div class="spec-item full-width"><div class="spec-label">Key Indications</div><div class="spec-value">${specBullets(d.indications)}</div></div>
+ <div class="spec-item full-width"><div class="spec-label">Proprietary Protocols</div><div class="spec-value">${specBullets(d.protocols||'—')}</div></div>
+ ${isDental?dentalFields:aesthFields}
+ <div class="spec-item full-width"><div class="spec-label">Consumable Cost</div><div class="spec-value">${specBullets(d.consumables)}</div></div>
+ <div class="best-fit-box"><div class="spec-label">Best Fit Practice</div><div class="spec-value">${specBullets(d.bestFit)}</div></div>
+ </div>`;
+}
+
+function getCapIndicator(val, attr) {
+  if(!val||val==='—'||val==='-') return 'cap-none';
+  const v = val.toLowerCase();
+  const a = (attr||'').toLowerCase();
+
+  // ── MODALITY / WAVELENGTH ──
+  if(a.includes('modality') || a.includes('wavelength') || a.includes('technology type')) {
+    // Full: Er:YAG + Nd:YAG together — Fotona dual-wavelength standard
+    if(v.includes('er:yag')&&(v.includes('nd:yag')||v.includes('full pulse'))) return 'cap-full';
+    // Full: Er:YAG + BBL modular (Sciton) — has both clinically relevant wavelengths
+    if(v.includes('er:yag')&&v.includes('bbl')) return 'cap-full';
+    // Partial: Er:YAG only or Er,Cr:YSGG — meaningful but missing Nd:YAG
+    if(v.includes('er:yag')||v.includes('er,cr:ysgg')) return 'cap-partial';
+    // Partial: Nd:YAG with meaningful multi-wavelength (picosecond multi, Alexandrite+Nd:YAG)
+    if(v.includes('nd:yag')&&(v.includes('ktp')||v.includes('14 modalities')||v.includes('300ps'))) return 'cap-partial';
+    if(v.includes('755nm')&&v.includes('nd:yag')) return 'cap-partial';
+    // Partial: single Nd:YAG or meaningful picosecond multi-wavelength
+    if(v.includes('nd:yag')) return 'cap-partial';
+    if(v.includes('picosecond')&&(v.includes('532nm')||v.includes('785nm'))) return 'cap-partial';
+    // None: diode, CO2, IPL, RF, HIFEM, no laser
+    return 'cap-none';
+  }
+
+  // ── HARD TISSUE CAPABILITY ──
+  if(a.includes('hard tissue')) {
+    // Full: Er:YAG + Nd:YAG — highest tier
+    if(v.includes('er:yag')&&v.includes('nd:yag')) return 'cap-full';
+    // Full: full Er:YAG — true hard tissue
+    if(v.includes('full er:yag')||v.includes('true hard tissue')) return 'cap-full';
+    // Partial: Er:YAG hard tissue capable (single wavelength, less than full suite)
+    if(v.includes('er:yag hard tissue')) return 'cap-partial';
+    // Partial: Er,Cr:YSGG — similar but not Er:YAG
+    if(v.includes('full er,cr')||v.includes('er,cr:ysgg')) return 'cap-partial';
+    // Partial: all-tissue CO2 — hard tissue capable but different mechanism
+    if(v.includes('all-tissue co')) return 'cap-partial';
+    // None: CO2 soft tissue only, none, rotary
+    if(v.includes('co₂ soft tissue')||v.includes('co2 soft tissue')) return 'cap-none';
+    if(v.includes('none')||v.includes('rotary')||v.includes('electric')||v.includes('n/a')) return 'cap-none';
+    return 'cap-none';
+  }
+
+  // ── ANESTHESIA REQUIREMENT ──
+  if(a.includes('anesthesia')) {
+    // Full: truly anesthesia-free — no qualifier
+    if(v==='anesthesia-free'||v.startsWith('anesthesia-free')) return 'cap-full';
+    // Partial: often anesthesia-free — qualifier "often" means not always
+    if(v.includes('often anesthesia-free')) return 'cap-partial';
+    // Partial: reduced anesthesia
+    if(v.includes('reduced')) return 'cap-partial';
+    // None: required for most, N/A mechanical
+    if(v.includes('required for most')||v.includes('n/a')||v.includes('mechanical')) return 'cap-none';
+    return 'cap-partial';
+  }
+
+  // ── CLINICAL VERSATILITY ──
+  if(a.includes('clinical versatility')||a.includes('versatility')) {
+    // Full: dual-wavelength with full aesthetic crossover — only Fotona
+    if(v.includes('full')&&v.includes('aesthetic crossover')&&v.includes('dual-wavelength')) return 'cap-full';
+    if(v.includes('full multi-specialty')&&v.includes('aesthetic crossover')) return 'cap-full';
+    // Partial: full all-tissue dental but NO aesthetic crossover — meaningful but limited
+    if(v.includes('full')&&v.includes('no facial aesthetic crossover')) return 'cap-partial';
+    if(v.includes('full dual')||v.includes('multi-specialty')) return 'cap-partial';
+    // Partial: hard tissue + multi-discipline but no aesthetic crossover (STE tier)
+    if(v.includes('soft and hard tissue')&&v.includes('multi-discipline')) return 'cap-partial';
+    if(v.includes('soft tissue and pbm')) return 'cap-partial';
+    // None: no laser, rotary, implantology only, soft tissue only, perio only
+    if(v.includes('no laser')||v.includes('rotary only')||v.includes('implantology and restorative only')) return 'cap-none';
+    if(v.includes('no facial')&&v.includes('soft tissue only')) return 'cap-none';
+    if(v.includes('soft tissue only')) return 'cap-none';
+    if(v.includes('perio only')||v.includes('endo adjunct only')) return 'cap-none';
+    if(v.includes('endo-focused')) return 'cap-none';
+    return 'cap-partial';
+  }
+
+  // ── CONSUMABLE COST ──
+  if(a.includes('consumable')) {
+    // Full: truly zero consumables
+    if(v.includes('no consumable')) return 'cap-full';
+    // Partial: low but still has consumables (fiber tips, tips, etc)
+    if(v.includes('low, fiber')||v.includes('low, tips')||v.includes('low, minimal')) return 'cap-partial';
+    if(v==='low') return 'cap-full'; // bare "low" without qualifier = closest to no consumables
+    if(v.startsWith('low')) return 'cap-partial';
+    // Partial: medium consumables
+    if(v.startsWith('medium')||v.includes('medium,')) return 'cap-partial';
+    // None: high consumables, cycle cards
+    if(v.startsWith('high')||v.includes('cycle card')) return 'cap-none';
+    return 'cap-partial';
+  }
+
+  // ── PRICING TIER ──
+  if(a.includes('pricing')) {
+    if(v.includes('elite')||v.includes('premium')) return 'cap-full';
+    if(v.includes('mid')) return 'cap-partial';
+    if(v.includes('entry')||v.includes('foundation')) return 'cap-none';
+    return 'cap-partial';
+  }
+
+  // ── TREATMENT CATEGORIES / KEY INDICATIONS ──
+  if(a.includes('treatment categor')||a.includes('key indication')) {
+    if((v.includes('skin')&&v.includes('hair')&&v.includes('vascular'))||(v.includes('full dental')&&v.includes('facial'))||(v.includes('fotona4d'))) return 'cap-full';
+    if(v.includes('all-tissue')&&v.includes('perio')&&v.includes('endo')) return 'cap-partial';
+    if(v.includes('skin')&&(v.includes('hair')||v.includes('vascular'))) return 'cap-partial';
+    if(v.includes('pelvic floor only')||v.includes('gyn non-invasive only')||v.includes('soft tissue only')||v.includes('perio only')||v.includes('endo irrigation')) return 'cap-none';
+    if(v.includes('soft tissue')&&!v.includes('hard')) return 'cap-none';
+    return 'cap-partial';
+  }
+
+  // ── DOWNTIME / PATIENT COMFORT ──
+  if(a.includes('downtime')||a.includes('comfort')) {
+    // Full: truly minimal to none with no qualifier
+    if(v.includes('minimal to none')&&!v.includes('often')) return 'cap-full';
+    if(v.includes('low to none')&&!v.includes('often')) return 'cap-full';
+    // Full: zero downtime explicitly
+    if(v==='none'||v==='no downtime') return 'cap-full';
+    if(v.includes('none, seated')||v.includes('no downtime')) return 'cap-full';
+    // Partial: low, minimal with qualifiers, photoacoustic
+    if(v.includes('often')||v.includes('depending on')) return 'cap-partial';
+    if(v.includes('minimal to none')&&v.includes('often')) return 'cap-partial';
+    if(v.startsWith('low')||v.startsWith('minimal')) return 'cap-partial';
+    // None: moderate or high
+    if(v.includes('moderate')||v.includes('high')) return 'cap-none';
+    return 'cap-partial';
+  }
+
+  // ── SKIN TYPE SAFETY ──
+  if(a.includes('skin type')||a.includes('fitzpatrick')) {
+    // Full: all Fitzpatrick I-VI with no dependency qualifier
+    if((v.includes('i–vi')||v.includes('all fitzpatrick')||v.includes('all skin'))&&!v.includes('depending')) return 'cap-full';
+    // Partial: I-VI but with dependency (handpiece, module) or I-V range
+    if(v.includes('i–vi')&&v.includes('depending')) return 'cap-partial';
+    if(v.includes('i–v')&&!v.includes('i–vi')) return 'cap-partial';
+    if(v.includes('i–iv')) return 'cap-partial';
+    if(v.includes('all tissue types')) return 'cap-partial';
+    if(v.includes('i–iii')) return 'cap-none';
+    return 'cap-partial';
+  }
+
+  // ── PROPRIETARY PROTOCOLS ──
+  // Green: has multiple named proprietary protocols
+  // Amber: has one named protocol
+  // Red: none / no laser protocols
+  if(a.includes('proprietary protocol')) {
+    if(v==='none'||v.includes('none —')||v.includes('none –')||v.startsWith('none')) return 'cap-none';
+    if(v.includes('no laser')||v.includes('no named')||v.includes('no protocol')) return 'cap-none';
+    // Count named protocols — ® and ™ are good signals
+    // Preset programs are not proprietary protocols
+    if(v.includes('preset program')||v.includes('preset protocol')) return 'cap-none';
+    const protocolCount=(v.match(/[®™]/g)||[]).length;
+    if(protocolCount>=3) return 'cap-full';
+    if(protocolCount>=1) return 'cap-partial';
+    return 'cap-none';
+  }
+
+  // ── TARGET BUYER / PRACTICE TYPE ──
+  if(a.includes('target buyer')||a.includes('practice type')) {
+    if(v.includes('dermatology')&&v.includes('plastics')) return 'cap-full';
+    if(v.includes('dermatology')||v.includes('med-spa')) return 'cap-partial';
+    return 'cap-partial';
+  }
+
+  // ── SESSION EXPERIENCE / TECHNOLOGY TYPE ──
+  if(a.includes('session')||a.includes('technology type')) {
+    if(v.includes('no downtime')&&v.includes('non-invasive')) return 'cap-full';
+    if(v.includes('non-invasive')) return 'cap-partial';
+    return 'cap-partial';
+  }
+
+  // ── TREATMENT AREAS ──
+  if(a.includes('treatment area')) {
+    if(v.includes('abdomen')&&v.includes('pelvic')) return 'cap-full';
+    if(v.includes('abdomen')||v.includes('pelvic floor')) return 'cap-partial';
+    return 'cap-partial';
+  }
+
+  return 'cap-partial';
+}
+function getEdgeVerdict(fotonaVal, compVals, compNames, attr) {
+  const tierMap={'cap-full':2,'cap-partial':1,'cap-none':0};
+  const fScore=tierMap[getCapIndicator(fotonaVal||'', attr)];
+  const compScores=compVals.map(v=>tierMap[getCapIndicator(v||'', attr)]);
+  const maxComp=Math.max(...compScores);
+  if(fScore>maxComp) return {label:'Fotona® edge',cls:'edge-fotona'};
+  if(fScore===maxComp) return {label:'Tie',cls:'edge-tie'};
+  const winnerIdx=compScores.indexOf(maxComp);
+  const winnerName=(compNames&&compNames[winnerIdx])?compNames[winnerIdx].split(' ').slice(0,2).join(' '):'Competitor';
+  return {label:winnerName+' edge',cls:'edge-comp'};
+}
+
+function capColor(cap) {
+  if(cap==='cap-full') return '#4caf50';
+  if(cap==='cap-partial') return '#f0a500';
+  return '#e05252';
+}
+
+function renderCapCell(raw, attr, sk) {
+  if(!raw||raw==='—') return `<span style="color:#555;">—</span>`;
+  const cap = getCapIndicator(raw, attr);
+  const color = capColor(cap);
+  const parts = splitValue(raw, attr);
+  const sorted = sortedBullets(parts, sk);
+  return `<ul class="cell-bullets">${sorted.map(p=>`<li style="color:${color};">${toSentenceCase(p)}</li>`).join('')}</ul>`;
+}
+
+function renderVsComp(headerHtml='') {
+  const data=COMP_DATA[state.device];
+  if(!data){document.getElementById('contentCard').innerHTML=headerHtml+'<p>No data.</p>';return;}
+  const allCols=[state.deviceName,...data.competitors];
+  const attrs=data.attrs||DENTAL_ATTRS;
+
+  const capStyle=`<style>
+    .edge-col{width:120px;min-width:100px;text-align:center;vertical-align:middle;}
+    .edge-badge{display:inline-block;font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap;}
+    .edge-fotona{background:rgba(180,0,0,0.85);color:#fff;border:1px solid rgba(180,0,0,0.9);}
+    .edge-tie{background:rgba(255,255,255,0.06);color:#666;border:1px solid #2e2e2e;}
+    .edge-comp{background:rgba(180,120,0,0.85);color:#fff;border:1px solid rgba(180,120,0,0.9);}
+    .cap-legend{display:flex;gap:16px;margin-bottom:14px;flex-wrap:wrap;padding:8px 0;}
+    .cap-legend-item{display:flex;align-items:center;gap:6px;font-size:11px;}
+    .cap-legend-dot{width:8px;height:8px;border-radius:50%;}
+    .wins-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px;}
+    .wins-card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:10px;padding:16px;}
+    .wins-card-title{font-size:10px;font-weight:700;letter-spacing:0.09em;text-transform:uppercase;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #2a2a2a;}
+    .wins-fotona .wins-card-title{color:#CC0000;}
+    .wins-strengths .wins-card-title{color:#4caf50;}
+    .wins-weaknesses .wins-card-title{color:#888;}
+    .wins-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;}
+    .wins-list li{font-size:11px;color:#aaa;padding-left:12px;position:relative;line-height:1.45;}
+    .wins-list li::before{content:'·';position:absolute;left:0;color:#555;}
+    .summary-section{margin-top:20px;padding-top:16px;border-top:1px solid #2a2a2a;}
+    .wins-comp-card{display:flex;flex-direction:column;}
+    .wins-section-header{font-size:9px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin:10px 0 6px;padding-top:8px;}
+    .wins-s-header{color:#4caf50;border-top:1px solid #2a2a2a;}
+    .wins-w-header{color:#e05252;border-top:1px solid #2a2a2a;}
+    .wins-s-list li{color:#aaa;}
+    .wins-w-list li{color:#aaa;}
+    .summary-label{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:12px;}
+  </style>`;
+
+  let thead=`<tr><th style="min-width:130px">Attribute</th>`;
+  allCols.forEach((c,i)=>thead+=i===0?`<th class="fotona-th">${c}</th>`:`<th>${c}</th>`);
+  thead+=`<th class="edge-col" style="color:#e0e0e0;font-size:11px;font-weight:600;letter-spacing:0.05em;">EDGE</th></tr>`;
+
+  const fotonaEdgeAttrs=[];
+  const compEdgeMap={};
+  data.competitors.forEach(c=>compEdgeMap[c]=[]);
+
+  let tbody='';
+  attrs.forEach(attr=>{
+    const vals=data.rows[attr]||[];
+    const sk=state.division+':'+attr;
+    const compVals=vals.slice(1);
+    const compNames=data.competitors||[];
+    const verdict=getEdgeVerdict(vals[0]||'',compVals,compNames,attr);
+
+    if(verdict.cls==='edge-fotona') fotonaEdgeAttrs.push(attr);
+    else if(verdict.cls==='edge-comp'){
+      const tierMap={'cap-full':2,'cap-partial':1,'cap-none':0};
+      const fScore=tierMap[getCapIndicator(vals[0]||'',attr)];
+      compVals.forEach((cv,ci)=>{
+        if(tierMap[getCapIndicator(cv||'',attr)]>fScore&&compNames[ci]){
+          if(!compEdgeMap[compNames[ci]]) compEdgeMap[compNames[ci]]=[];
+          compEdgeMap[compNames[ci]].push(attr);
+        }
+      });
+    }
+
+    tbody+=`<tr><td class="attr-label">${attr}</td>`;
+    allCols.forEach((_,i)=>{
+      const raw=vals[i]||'—';
+      // Fotona column: always white text on red background, no color coding
+      if(i===0){
+        const bullets=toBullets(raw,attr,sk);
+        tbody+=`<td class="fotona-td">${bullets}</td>`;
+      } else {
+        tbody+=`<td>${renderCapCell(raw,attr,sk)}</td>`;
+      }
+    });
+    tbody+=`<td class="edge-col"><span class="edge-badge ${verdict.cls}">${verdict.label}</span></td></tr>`;
+  });
+
+  const compLabel=state.competitorBrandName||(data.competitors&&data.competitors.length===1?data.competitors[0]:'Competition');
+  const fotonaWins=(data.fotonaWins||[]).map(w=>`<li>${w}</li>`).join('');
+
+  // Match competitor name to battlecard key
+  const BC_KEY_MAP = {
+    'biolase':'biolase','waterlase':'biolase','denmat':'denmat','sol desktop':'denmat',
+    'amd':'amd','picasso':'amd','ultradent':'ultradent','gemini':'ultradent',
+    'periolase':'periolase','convergent':'convergent','solea':'convergent',
+    'deka':'deka','smartxide':'deka','smartperio':'deka','dentsply':'dentsply','sirolaser':'dentsply',
+    'lightscalpel':'lightscalpel','bien-air':'bienair','ichiropro':'bienair',
+    'cartessa':'cartessa','cynosure':'cynosure','clarity':'cynosure',
+    'btl':'btl','emsculpt':'btl','emsella':'btl','sofwave':'sofwave',
+    'candela':'candela','gentle pro':'candela','picoway':'candela',
+    'lumenis':'lumenis','stellar':'lumenis','splendor':'lumenis',
+    'jeisys':'jeisys','potenza':'jeisys','aerolase':'aerolase','neo elite':'aerolase',
+    'amp':'amp','cutera':'cutera','aviclear':'cutera','excel v':'cutera',
+    'sciton':'sciton','halo':'sciton','inmode':'inmode','morpheus':'inmode',
+    'alma':'alma','soprano':'alma','solta':'solta','thermage':'solta','fraxel':'solta',
+  };
+  function findBattlecard(compNames) {
+    for(const name of compNames) {
+      const nl = name.toLowerCase();
+      for(const [keyword, key] of Object.entries(BC_KEY_MAP)) {
+        if(nl.includes(keyword)) return COMPETITOR_BATTLECARDS[key]||null;
+      }
+    }
+    return null;
+  }
+  const bc = state.competitorBrand
+    ? (COMPETITOR_BATTLECARDS[state.competitorBrand]||findBattlecard(data.competitors||[]))
+    : findBattlecard(data.competitors||[]);
+
+  let compStrengths='';
+  let compWeaknesses='';
+  if(bc&&bc.deviceStrengths){
+    compStrengths=(bc.deviceStrengths||'').split('|').map(s=>s.trim()).filter(Boolean).slice(0,5).map(s=>`<li>${s}</li>`).join('');
+  }
+  if(!compStrengths){
+    const allCompWins=[...new Set(Object.values(compEdgeMap).flat())];
+    compStrengths=allCompWins.slice(0,4).map(a=>`<li>Competitive on ${a}</li>`).join('')
+      ||`<li>See attribute comparison above</li>`;
+  }
+  if(bc&&bc.deviceWeaknesses){
+    compWeaknesses=(bc.deviceWeaknesses||'').split('|').map(s=>s.trim()).filter(Boolean).slice(0,5).map(s=>`<li>${s}</li>`).join('');
+  }
+  if(!compWeaknesses){
+    compWeaknesses=fotonaEdgeAttrs.slice(0,4).map(a=>`<li>Behind Fotona on ${a}</li>`).join('')
+      ||`<li>See attribute comparison above</li>`;
+  }
+
+  const BC_KEY_MAP2 = {
+    'biolase':'biolase','waterlase':'biolase','denmat':'denmat','sol desktop':'denmat',
+    'amd':'amd','picasso':'amd','ultradent':'ultradent','gemini':'ultradent',
+    'periolase':'periolase','convergent':'convergent','solea':'convergent',
+    'deka':'deka','smartxide':'deka','smartperio':'deka','dentsply':'dentsply','sirolaser':'dentsply',
+    'lightscalpel':'lightscalpel','bien-air':'bienair','ichiropro':'bienair',
+    'cartessa':'cartessa','cynosure':'cynosure','clarity':'cynosure',
+    'btl':'btl','emsculpt':'btl','emsella':'btl','sofwave':'sofwave',
+    'candela':'candela','gentle pro':'candela','picoway':'candela',
+    'lumenis':'lumenis','stellar':'lumenis','splendor':'lumenis',
+    'jeisys':'jeisys','potenza':'jeisys','aerolase':'aerolase',
+    'amp':'amp','cutera':'cutera','aviclear':'cutera',
+    'sciton':'sciton','halo':'sciton','inmode':'inmode','morpheus':'inmode',
+    'alma':'alma','soprano':'alma','solta':'solta','thermage':'solta','fraxel':'solta',
+  };
+  function findBc2(name){
+    const nl=name.toLowerCase();
+    for(const [kw,key] of Object.entries(BC_KEY_MAP2)){
+      if(nl.includes(kw)) return COMPETITOR_BATTLECARDS[key]||null;
+    }
+    return null;
+  }
+
+  // Fotona strengths from fotonaWins array
+  const fotonaStrengthItems = (data.fotonaWins&&data.fotonaWins.length)
+    ? data.fotonaWins.slice(0,3).map(w=>`<li>${w}</li>`).join('')
+    : '<li>Superior dual-wavelength versatility</li><li>No consumables</li><li>50+ years clinical evidence</li>';
+
+  // Fotona gaps from fotonaGaps array - honest, curated per competitive set
+  const fotonaWeaknessItems = (data.fotonaGaps&&data.fotonaGaps.length)
+    ? data.fotonaGaps.slice(0,3).map(g=>`<li>${g}</li>`).join('')
+    : '<li>See attribute comparison above for competitive gaps</li>';
+
+  // Build one card per competitor vs Fotona only
+  let compCards='';
+  data.competitors.forEach((compName,ci)=>{
+    const compBc=findBc2(compName);
+    const sItems=compBc&&compBc.deviceStrengths
+      ? compBc.deviceStrengths.split('|').map(s=>s.trim()).filter(Boolean).slice(0,3)
+      : [];
+    const wItems=compBc&&compBc.deviceWeaknesses
+      ? compBc.deviceWeaknesses.split('|').map(s=>s.trim()).filter(Boolean).slice(0,3)
+      : [];
+    const sHtml=sItems.length?sItems.map(s=>`<li>${s}</li>`).join(''):'<li>See comparison above</li>';
+    const wHtml=wItems.length?wItems.map(s=>`<li>${s}</li>`).join(''):'<li>See comparison above</li>';
+    compCards+=`
+      <div class="wins-card wins-comp-card">
+        <div class="wins-card-title">${compName}</div>
+        <div class="wins-section-header wins-s-header">Strengths vs Fotona®</div>
+        <ul class="wins-list">${sHtml}</ul>
+        <div class="wins-section-header wins-w-header">Weaknesses vs Fotona®</div>
+        <ul class="wins-list">${wHtml}</ul>
+      </div>`;
+  });
+
+  const winsHtml=`
+    <div class="summary-section">
+      <p class="summary-label">Summary</p>
+      <div class="wins-grid">
+        <div class="wins-card wins-fotona">
+          <div class="wins-card-title">${state.deviceName}</div>
+          <div class="wins-section-header wins-s-header">Strengths vs field</div>
+          <ul class="wins-list">${fotonaStrengthItems}</ul>
+          <div class="wins-section-header wins-w-header">Gaps vs field</div>
+          <ul class="wins-list">${fotonaWeaknessItems}</ul>
+        </div>
+        ${compCards}
+      </div>
+    </div>`;
+
+  document.getElementById('contentCard').innerHTML=`${headerHtml}${capStyle}
+  <div class="cap-legend">
+    <div class="cap-legend-item"><div class="cap-legend-dot" style="background:#4caf50"></div><span style="color:#4caf50">Comparable to Fotona</span></div>
+    <div class="cap-legend-item"><div class="cap-legend-dot" style="background:#f0a500"></div><span style="color:#f0a500">Notable gap</span></div>
+    <div class="cap-legend-item"><div class="cap-legend-dot" style="background:#e05252"></div><span style="color:#e05252">Significantly behind Fotona</span></div>
+  </div>
+  <p class="card-sub" style="margin-bottom:14px">${state.deviceName} vs. Competition — Fotona® column highlighted. Scroll horizontally on smaller screens.</p>
+  <div class="table-wrap"><table><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>
+  ${winsHtml}`;
+}
+function renderVsLineup(headerHtml='') {
+ const ld=LINEUP_DATA[state.division];
+ if(!ld){document.getElementById('contentCard').innerHTML=headerHtml+'<p>No data.</p>';return;}
+ const selIdx=ld.selectedIndex[state.device];
+ let thead=`<tr><th style="min-width:130px">Attribute</th>`;
+ ld.devices.forEach((name,i)=>thead+=i===selIdx?`<th class="fotona-th">${name}</th>`:`<th>${name}</th>`);
+ thead+='</tr>';
+ let tbody=`<tr><td class="attr-label">Tier</td>`;
+ ld.tiers.forEach((t,i)=>{
+ const cell=`<span class="card-badge badge-${t.toLowerCase()}">${t}</span>`;
+ tbody+=i===selIdx?`<td class="fotona-td">${cell}</td>`:`<td>${cell}</td>`;
+ });
+ tbody+='</tr>';
+ ld.attrs.forEach(attr=>{
+ const vals=ld.rows[attr]||[];
+ const sk=state.division+':'+attr;
+ tbody+=`<tr><td class="attr-label">${attr}</td>`;
+ ld.devices.forEach((_,i)=>{
+ const raw=vals[i]||'—';
+ // Selected Fotona device gets white text, others get color coded
+ if(i===selIdx){
+ tbody+=`<td class="fotona-td">${toBullets(raw,attr,sk)}</td>`;
+ } else {
+ tbody+=`<td>${renderCapCell(raw,attr,sk)}</td>`;
+ }
+ });
+ tbody+='</tr>';
+ });
+ const lineupCapStyle=`<style>
+ .cap-full-text{color:#4caf50;} .cap-partial-text{color:#f0a500;} .cap-none-text{color:#e05252;opacity:0.85;}
+ </style>`;
+ document.getElementById('contentCard').innerHTML=`${headerHtml}${lineupCapStyle}
+ <div class="cap-legend" style="display:flex;gap:16px;margin-bottom:14px;flex-wrap:wrap;padding:8px 0;">
+ <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><div style="width:8px;height:8px;border-radius:50%;background:#4caf50"></div><span style="color:#4caf50">Comparable to selected device</span></div>
+ <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><div style="width:8px;height:8px;border-radius:50%;background:#f0a500"></div><span style="color:#f0a500">Notable gap</span></div>
+ <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><div style="width:8px;height:8px;border-radius:50%;background:#e05252"></div><span style="color:#e05252">Significantly behind</span></div>
+ </div>
+ <p class="card-sub" style="margin-bottom:14px">${state.deviceName} highlighted within the Fotona® lineup. Scroll horizontally to see all models.</p>
+ <div class="table-wrap"><table><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>`;
+}
+
+// ─── COMPETITOR PATH RENDERERS ───────────────
+function renderCompetitorBrand() {
+ setHeader('Select a competitor brand.','Choose the brand you want to review and position against.','Only brands relevant to the '+( state.division==='dental'?'Dental':'Aesthetics')+' division are shown.');
+ const brands=state.division==='dental'?DENTAL_COMPETITORS:AESTH_COMPETITORS;
+ let html=`<div class="selection-grid cols-auto" style="margin-top:4px">`;
+ brands.forEach(b=>{
+ html+=`<div class="sel-card ${state.competitorBrand===b.id?'selected':''}" onclick="selectBrand('${b.id}','${b.name.replace(/'/g,"\\'")}')">
+ <div class="card-title">${b.name}</div>
+ <div class="card-desc">${b.desc}</div>
+ <div class="card-meta">${b.modality}</div>
+ </div>`;
+ });
+ html+='</div>';
+ document.getElementById('contentCard').innerHTML=`<h2>Select a competitor brand.</h2><p class="card-sub">Choose the brand most relevant to this conversation.</p><div style="margin-top:16px">${html}</div>`;
+}
+
+function renderCompetitorBattlecard() {
+ setHeader('Competitor Battlecard','Use this summary to understand where the brand is strong, where it is vulnerable, and which Fotona® device to position against it.');
+ const bc=COMPETITOR_BATTLECARDS[state.competitorBrand];
+ if(!bc){document.getElementById('contentCard').innerHTML='<p>No battlecard data.</p>';return;}
+ const resultHeader=`
+ <div class="result-header">
+ <div class="result-header-icon">🎯</div>
+ <div class="result-header-text">
+ <h3>Competitor battlecard</h3>
+ <p>Use this summary to understand where ${state.competitorBrandName} is strong, where it is vulnerable, and which Fotona® device to position against it.</p>
+ </div>
+ </div>`;
+ const rows=[
+ {label:'Modality / Wavelength',val:bc.modality,cls:''},
+ {label:'Key Indications',val:bc.indications,cls:''},
+ {label:'Treatment Categories',val:bc.categories,cls:''},
+ {label:'Pricing Tier',val:bc.pricing,cls:''},
+ {label:'Target Buyer',val:bc.targetBuyer,cls:''},
+ {label:'Key Strengths',val:bc.strengths||'—',cls:'strengths'},
+ {label:'Key Weakness vs Fotona®',val:bc.weakness,cls:'highlight'},
+ {label:'Best Fotona® Device to Position Against',val:bc.bestFotona,cls:'fotona-rec',raw:true},
+ ];
+ let html=`<div class="battlecard">`;
+ rows.forEach(r=>{
+ html+=`<div class="battlecard-row ${r.cls}">
+ <div class="battlecard-label">${r.label}</div>
+ <div class="battlecard-value">${r.raw ? rawBullets(r.val) : specBullets(r.val)}</div>
+ </div>`;
+ });
+ html+='</div>';
+ document.getElementById('contentCard').innerHTML=resultHeader+html;
+}
+
+function renderCompetitorDevices() {
+ setHeader('Competitor Device Overview','Review this brand\'s device lineup and specifications in one place.');
+ const data=COMPETITOR_DEVICES[state.competitorBrand];
+ if(!data){document.getElementById('contentCard').innerHTML='<p>No device data available for this competitor.</p>';return;}
+ const resultHeader=`
+ <div class="result-header">
+ <div class="result-header-icon">📋</div>
+ <div class="result-header-text">
+ <h3>Competitor device overview</h3>
+ <p>Review ${state.competitorBrandName}'s full device lineup and specifications in one place.</p>
+ <div class="result-meta"><span>${state.competitorBrandName}</span><span>${state.division==='dental'?'Dental':'Aesthetics'}</span></div>
+ </div>
+ </div>`;
+ let thead=`<tr><th style="min-width:130px">Attribute</th>`;
+ data.devices.forEach(name=>thead+=`<th>${name}</th>`);
+ thead+='</tr>';
+ let tbody='';
+ data.attrs.forEach(attr=>{
+ const vals=data.rows[attr]||[];
+ const sk=state.division+':'+attr;
+ tbody+=`<tr><td class="attr-label">${attr}</td>`;
+ data.devices.forEach((_,i)=>{
+ tbody+=`<td>${toBullets(vals[i]||'—',attr,sk)}</td>`;
+ });
+ tbody+='</tr>';
+ });
+ document.getElementById('contentCard').innerHTML=`${resultHeader}
+ <p class="card-sub" style="margin-bottom:14px">Scroll horizontally to view all devices.</p>
+ <div class="table-wrap"><table><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>`;
+}
+
+// ─── SELECTION HELPERS ───────────────────────
+function startBenchmark(){ state.step=1; render(); }
+function select(field, val) {
+ if(field==='division'&&state.division!==val){ state.division=val; state.pathType=null; state.device=null; state.deviceName=null; state.competitorBrand=null; state.competitorBrandName=null; state.view=null; }
+ else if(field==='pathType'&&state.pathType!==val){ state.pathType=val; state.device=null; state.deviceName=null; state.competitorBrand=null; state.competitorBrandName=null; state.view=null; }
+ else if(field==='view'){ state.view=null; state.view=val; }
+ else state[field]=val;
+ render();
+}
+function selectDevice(id, name){ state.device=id; state.deviceName=name; state.view=null; render(); }
+function selectBrand(id, name){ state.competitorBrand=id; state.competitorBrandName=name; render(); }
+
+// ─── NAVIGATION ──────────────────────────────
+function goNext() {
+ if((isFotonaPath()&&state.step===5)||(isCompetitorPath()&&state.step===5)){
+ state={step:0,division:null,pathType:null,device:null,deviceName:null,competitorBrand:null,competitorBrandName:null,view:null};
+ render(); return;
+ }
+ const canAdvance=(state.step===1&&state.division)||(state.step===2&&state.pathType)||
+ (isFotonaPath()&&state.step===3&&state.device)||(isFotonaPath()&&state.step===4&&state.view)||
+ (isCompetitorPath()&&state.step===3&&state.competitorBrand)||(isCompetitorPath()&&state.step===4);
+ if(!canAdvance) return;
+ state.step++;
+ render();
+}
+function goBack() {
+ if(state.step<=1){ state.step=0; render(); return; }
+ state.step--;
+ if(state.step===4&&isFotonaPath()) state.view=null;
+ if(state.step===3&&isFotonaPath()){ state.device=null; state.deviceName=null; state.view=null; }
+ if(state.step===4&&isCompetitorPath()) { /* stay on battlecard, no clear needed */ }
+ if(state.step===3&&isCompetitorPath()){ state.competitorBrand=null; state.competitorBrandName=null; }
+ if(state.step===2){ state.pathType=null; state.device=null; state.deviceName=null; state.competitorBrand=null; state.competitorBrandName=null; state.view=null; }
+ render();
+}
+
+render();
+</script>
+</body>
+</html>
